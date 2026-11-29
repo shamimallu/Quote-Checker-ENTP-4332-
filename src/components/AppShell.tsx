@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SectionIcon from "@/components/SectionIcon";
@@ -67,24 +67,81 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+const COLLAPSED_KEY = "homi-sidebar-collapsed";
+const collapsedListeners = new Set<() => void>();
+
+function subscribeCollapsed(listener: () => void) {
+  collapsedListeners.add(listener);
+  return () => {
+    collapsedListeners.delete(listener);
+  };
+}
+
+function getCollapsed() {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 // Sidebar on wide screens, a menu button on phones. Hidden on the sign-in pages.
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // Desktop only: shrink the sidebar to an icon rail. Remembered in this browser.
+  const collapsed = useSyncExternalStore(subscribeCollapsed, getCollapsed, () => false);
+
+  function toggleCollapsed() {
+    try {
+      localStorage.setItem(COLLAPSED_KEY, collapsed ? "0" : "1");
+    } catch {
+      // storage blocked: the toggle just won't stick
+    }
+    collapsedListeners.forEach((l) => l());
+  }
 
   if (pathname === "/login" || pathname.startsWith("/auth")) {
     return <>{children}</>;
   }
 
-  const sidebar = (
-    <div className="flex h-full flex-col gap-8 p-5">
-      <Link
-        href="/"
-        onClick={() => setOpen(false)}
-        className="font-serif text-4xl font-medium tracking-tight text-beige"
-      >
-        homi
-      </Link>
+  // `rail` is true only for the desktop sidebar when collapsed; the phone menu is always full.
+  const renderSidebar = (rail: boolean) => (
+    <div className={`flex h-full flex-col gap-8 ${rail ? "p-3" : "p-5"}`}>
+      <div className={`flex items-center ${rail ? "justify-center" : "justify-between"}`}>
+        {!rail && (
+          <Link
+            href="/"
+            onClick={() => setOpen(false)}
+            className="font-serif text-4xl font-medium tracking-tight text-beige"
+          >
+            homi
+          </Link>
+        )}
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="hidden rounded-lg p-2 text-sand transition-colors hover:bg-cocoa/20 hover:text-beige md:block"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="h-5 w-5"
+          >
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M9 4v16" />
+            <path d={collapsed ? "m14 9 3 3-3 3" : "m17 9-3 3 3 3"} />
+          </svg>
+        </button>
+      </div>
       <nav aria-label="Main" className="flex flex-col gap-1">
         {links.map((link) => {
           const active = isActive(pathname, link.href);
@@ -94,14 +151,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               href={link.href}
               onClick={() => setOpen(false)}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+              aria-label={rail ? link.title : undefined}
+              title={rail ? link.title : undefined}
+              className={`flex items-center gap-3 rounded-xl py-2.5 text-sm transition-colors ${
+                rail ? "justify-center px-0" : "px-3"
+              } ${
                 active
                   ? "bg-cocoa/40 font-medium text-caramel"
                   : "text-sand hover:bg-cocoa/20 hover:text-beige"
               }`}
             >
               {link.icon}
-              {link.title}
+              {!rail && link.title}
             </Link>
           );
         })}
@@ -111,8 +172,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-full flex-1">
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-walnut bg-bark md:block">
-        {sidebar}
+      <aside
+        className={`sticky top-0 hidden h-screen shrink-0 border-r border-walnut bg-bark transition-[width] duration-200 md:block ${
+          collapsed ? "w-[4.5rem]" : "w-60"
+        }`}
+      >
+        {renderSidebar(collapsed)}
       </aside>
 
       <div className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-walnut bg-bark px-4 py-3 md:hidden">
@@ -137,7 +202,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             className="absolute inset-0 bg-black/50"
           />
           <aside className="absolute inset-y-0 left-0 w-64 border-r border-walnut bg-bark pt-14">
-            {sidebar}
+            {renderSidebar(false)}
           </aside>
         </div>
       )}
