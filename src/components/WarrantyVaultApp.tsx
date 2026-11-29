@@ -121,7 +121,7 @@ export default function WarrantyVaultApp() {
               onClick={() => setView({ kind: "add" })}
               className="rounded-full border border-caramel bg-caramel/10 px-4 py-2 text-sm text-caramel transition-colors hover:bg-caramel/20"
             >
-              📷 Scan a warranty
+              + Add a warranty
             </button>
           </div>
 
@@ -135,7 +135,7 @@ export default function WarrantyVaultApp() {
             <p className="text-sm text-sand">Loading…</p>
           ) : list.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-walnut p-10 text-center text-sand">
-              No warranties yet. Scan a warranty card, certificate or receipt to add your first one.
+              No warranties yet. Scan a warranty card, certificate or receipt, or type the details in, to add your first one.
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">

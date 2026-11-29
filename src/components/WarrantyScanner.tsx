@@ -16,9 +16,9 @@ import {
 import { shrinkPhoto } from "@/lib/shrink-photo";
 import CameraCapture from "@/components/CameraCapture";
 
-// Adding a warranty starts with a scan: the person takes a photo or uploads a PDF, the AI reads it,
-// and this screen shows what it found in editable boxes, sorted into sections. They fix anything
-// wrong or missing by typing, or scan again.
+// Adding a warranty: the person either scans it (takes a photo or uploads a PDF, and the AI reads
+// it) or types it in themselves. Either way this screen shows the details in editable boxes, sorted
+// into sections. After a scan they fix anything wrong or missing by typing, or scan again.
 
 const scanButtonClass =
   "cursor-pointer rounded-full border border-border bg-secondary px-4 py-2 text-sm text-secondary-foreground transition-colors hover:border-primary";
@@ -98,6 +98,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 const NOT_FOUND = "Not found — type it in";
+const OPTIONAL = "Optional";
 
 export default function WarrantyScanner({
   initial,
@@ -112,6 +113,9 @@ export default function WarrantyScanner({
 }) {
   const [warranty, setWarranty] = useState<Warranty>(initial ?? emptyWarranty());
   const [scanned, setScanned] = useState(Boolean(initial)); // is there anything to show yet?
+  // "manual" = the person chose to type it in, so empty boxes aren't things the AI missed
+  const [mode, setMode] = useState<"scan" | "manual">(initial && !initial.document ? "manual" : "scan");
+  const empty = mode === "manual" ? OPTIONAL : NOT_FOUND;
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -140,6 +144,7 @@ export default function WarrantyScanner({
       }
       setWarranty((w) => fromScan(w, data as WarrantyScan, file));
       setScanned(true);
+      setMode("scan");
     } catch {
       setScanError("Could not reach the server. Check your connection and try again.");
     } finally {
@@ -177,6 +182,13 @@ export default function WarrantyScanner({
   const end = getEndDate(warranty);
   const missing = missingRequired(warranty);
 
+  // Skip the scan and fill in a blank form by hand.
+  function typeItIn() {
+    setScanError(null);
+    setMode("manual");
+    setScanned(true);
+  }
+
   const scanButtons = (
     <div className="flex flex-wrap gap-3">
       <button type="button" onClick={openCamera} disabled={scanning}
@@ -192,18 +204,26 @@ export default function WarrantyScanner({
         <input type="file" accept="application/pdf,image/*" className="sr-only" disabled={scanning}
           onChange={(e) => { handleScan(e.target.files?.[0]); e.target.value = ""; }} />
       </label>
+      {!scanned && (
+        <button type="button" onClick={typeItIn} disabled={scanning}
+          className={`${scanButtonClass} disabled:pointer-events-none disabled:opacity-50`}>
+          ✏️ Type it in myself
+        </button>
+      )}
     </div>
   );
 
   return (
     <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 text-card-foreground">
-      <h2 className="font-heading text-xl">{initial ? "Warranty details" : "Scan a warranty"}</h2>
+      <h2 className="font-heading text-xl">{initial ? "Warranty details" : "Add a warranty"}</h2>
 
       <section aria-label="Scan a photo or PDF" className="flex flex-col gap-3">
         <p className="text-sm">
-          {scanned
-            ? "Wrong document? Scan another one and we'll read it again."
-            : "Take a photo of the warranty card, certificate or receipt, or upload a PDF. We'll read it and sort out the details for you."}
+          {!scanned
+            ? "Take a photo of the warranty card, certificate or receipt, or upload a PDF, and we'll read it and sort out the details for you. No document handy? Type it in yourself."
+            : mode === "manual"
+              ? "Have the document after all? Scan it and we'll fill in the boxes for you."
+              : "Wrong document? Scan another one and we'll read it again."}
         </p>
         <p className="text-xs text-muted-foreground">Only photograph the document, not people or your house.</p>
         {scanButtons}
@@ -218,12 +238,14 @@ export default function WarrantyScanner({
       {scanned && (
         <>
           <p className="text-sm text-muted-foreground">
-            Here&apos;s what we read. Check it and fix anything that&apos;s wrong or missing before saving.
+            {mode === "manual"
+              ? "Fill in the details. Boxes marked * are needed; the rest are optional."
+              : "Here's what we read. Check it and fix anything that's wrong or missing before saving."}
           </p>
 
           <Section title="What it covers">
             <Field label="Product or work *" id="item">
-              <input id="item" className={inputClass} value={warranty.item} placeholder={NOT_FOUND}
+              <input id="item" className={inputClass} value={warranty.item} placeholder={empty}
                 onChange={(e) => set("item", e.target.value)} />
             </Field>
             <Field label="Warranty type" id="type">
@@ -238,15 +260,15 @@ export default function WarrantyScanner({
 
           <Section title="Company or contractor">
             <Field label="Name" id="provider">
-              <input id="provider" className={inputClass} value={warranty.provider} placeholder={NOT_FOUND}
+              <input id="provider" className={inputClass} value={warranty.provider} placeholder={empty}
                 onChange={(e) => set("provider", e.target.value)} />
             </Field>
             <Field label="Phone" id="phone">
-              <input id="phone" type="tel" className={inputClass} value={warranty.phone} placeholder={NOT_FOUND}
+              <input id="phone" type="tel" className={inputClass} value={warranty.phone} placeholder={empty}
                 onChange={(e) => set("phone", e.target.value)} />
             </Field>
             <Field label="Email" id="email">
-              <input id="email" type="email" className={inputClass} value={warranty.email} placeholder={NOT_FOUND}
+              <input id="email" type="email" className={inputClass} value={warranty.email} placeholder={empty}
                 onChange={(e) => set("email", e.target.value)} />
             </Field>
           </Section>
@@ -278,11 +300,11 @@ export default function WarrantyScanner({
 
           <section className="grid gap-4 rounded-xl border border-border bg-background p-4 sm:grid-cols-2">
             <Field label="What's covered" id="covered">
-              <textarea id="covered" rows={3} className={inputClass} value={warranty.covered} placeholder={NOT_FOUND}
+              <textarea id="covered" rows={3} className={inputClass} value={warranty.covered} placeholder={empty}
                 onChange={(e) => set("covered", e.target.value)} />
             </Field>
             <Field label="What's not covered" id="notCovered">
-              <textarea id="notCovered" rows={3} className={inputClass} value={warranty.notCovered} placeholder={NOT_FOUND}
+              <textarea id="notCovered" rows={3} className={inputClass} value={warranty.notCovered} placeholder={empty}
                 onChange={(e) => set("notCovered", e.target.value)} />
             </Field>
           </section>
@@ -312,7 +334,8 @@ export default function WarrantyScanner({
 
           {missing.length > 0 && (
             <p className="text-sm text-destructive" role="alert">
-              Still needed before saving: {missing.join(", ")}. Type it in above, or scan the page that shows it.
+              Still needed before saving: {missing.join(", ")}.{" "}
+              {mode === "manual" ? "Fill it in above." : "Type it in above, or scan the page that shows it."}
             </p>
           )}
           {saveError && <p className="text-sm text-destructive" role="alert">{saveError}</p>}
