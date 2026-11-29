@@ -7,14 +7,17 @@ import JobAlerts from "@/components/job-files/JobAlerts";
 import JobContractorSection from "@/components/job-files/JobContractorSection";
 import JobDetailsSection from "@/components/job-files/JobDetailsSection";
 import JobDocumentsSection from "@/components/job-files/JobDocumentsSection";
+import JobFullEditor from "@/components/job-files/JobFullEditor";
 import JobMoneySection from "@/components/job-files/JobMoneySection";
-import JobQuoteSection from "@/components/job-files/JobQuoteSection";
+import { pill, primaryPill } from "@/components/job-files/ui";
 import { getContractor, listMyContractors, type Contractor } from "@/lib/contractor-storage";
 import { getJobAlerts } from "@/lib/job-alerts";
+import { draftFromRecord, draftProblems, mergeScan, saveDraft, type JobDraft } from "@/lib/job-draft";
 import { listJobFiles, type JobFile } from "@/lib/job-file-storage";
 import { loadLedger, type ChangeOrder, type Payment } from "@/lib/job-ledger-storage";
 import { canEditJob } from "@/lib/job-types";
 import { loadQuotes } from "@/lib/quote-storage";
+import type { PaymentScan } from "@/lib/payment-scan";
 import type { ExtractedQuote } from "@/lib/quote-types";
 import { currentUserId } from "@/lib/supabase/current-user";
 import { useJobs } from "@/lib/use-jobs";
@@ -76,6 +79,67 @@ export default function JobFilesApp() {
   const onJobChange = () => refreshJobs(jobId);
   const onRecordChange = () => setVersion((v) => v + 1);
 
+  // "Edit all details": unsaved changes to the whole job, kept until Save or Cancel. Tied to
+  // the job it was started on, so switching jobs drops it.
+  const [editState, setEditState] = useState<{ jobId: string; draft: JobDraft } | null>(null);
+  const draft = editState && editState.jobId === jobId ? editState.draft : null;
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Ask before leaving the page with unsaved changes.
+  useEffect(() => {
+    if (!draft) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [draft]);
+
+  const freshDraft = () =>
+    job && current ? draftFromRecord(job, current.contractor, current.payments, current.changeOrders) : null;
+
+  function startEditing() {
+    const d = freshDraft();
+    if (!d || !jobId) return;
+    setSaveError(null);
+    setEditState({ jobId, draft: d });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function cancelEditing() {
+    if (window.confirm("Throw away the changes you haven't saved?")) {
+      setEditState(null);
+      setSaveError(null);
+    }
+  }
+
+  // A scan opens the full-page form with what it found filled in (nothing is saved yet).
+  function onScanned(scan: PaymentScan, file: File) {
+    const base = draft ?? freshDraft();
+    if (!base || !jobId || !current) return;
+    setSaveError(null);
+    setEditState({ jobId, draft: mergeScan(base, scan, file, current.myContractors) });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function saveAll() {
+    if (!draft || !job || !current) return;
+    const problems = draftProblems(draft);
+    if (problems.length > 0) return setSaveError(problems.join(" "));
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await saveDraft(job, current.payments, current.changeOrders, draft);
+      setEditState(null);
+    } catch (e) {
+      setSaveError(e instanceof Error && e.message ? e.message : "Could not save everything. Try again.");
+    } finally {
+      // Reload either way, so the page shows what did get saved.
+      await refreshJobs(jobId);
+      onRecordChange();
+      setSaving(false);
+    }
+  }
+
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-16">
       <div className="mb-8 flex items-center justify-between gap-4">
@@ -111,6 +175,14 @@ export default function JobFilesApp() {
             <p className="text-sm text-red-400">Could not load this job. Check your connection and refresh.</p>
           ) : !current ? (
             <p className="text-sm text-sand">Loading this job…</p>
+          ) : draft ? (
+            <JobFullEditor
+              draft={draft}
+              onChange={(next) => setEditState({ jobId: job.id, draft: next })}
+              onScanned={onScanned}
+              contractor={current.contractor}
+              myContractors={current.myContractors}
+            />
           ) : (
             <div className="flex flex-col gap-6">
               <JobAlerts
@@ -138,19 +210,15 @@ export default function JobFilesApp() {
                 onJobChange={onJobChange}
                 onRecordChange={onRecordChange}
               />
-              <JobQuoteSection
-                key={`quote-${job.id}`}
-                job={job}
-                quotes={current.quotes}
-                editable={editable}
-                onJobChange={onJobChange}
-              />
               <JobMoneySection
                 key={`money-${job.id}`}
                 job={job}
+                quotes={current.quotes}
                 payments={current.payments}
                 changeOrders={current.changeOrders}
                 editable={editable}
+                onJobChange={onJobChange}
+                onScanned={onScanned}
                 onRecordChange={onRecordChange}
               />
               <JobDocumentsSection
@@ -160,6 +228,31 @@ export default function JobFilesApp() {
                 editable={editable}
                 onRecordChange={onRecordChange}
               />
+            </div>
+          )}
+          {job && current && editable && (
+            <div className="sticky bottom-4 z-10 mt-8 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-walnut bg-bark/95 px-5 py-3 shadow-lg backdrop-blur">
+              <p className="mr-auto text-sm text-sand">
+                {saveError ? (
+                  <span className="text-red-400">{saveError}</span>
+                ) : draft ? (
+                  "You have changes that aren't saved yet."
+                ) : (
+                  "Everything on this job is saved."
+                )}
+              </p>
+              {draft ? (
+                <button type="button" disabled={saving} onClick={cancelEditing} className={pill}>
+                  Cancel
+                </button>
+              ) : (
+                <button type="button" onClick={startEditing} className={pill}>
+                  Edit all details
+                </button>
+              )}
+              <button type="button" disabled={!draft || saving} onClick={saveAll} className={primaryPill}>
+                {saving ? "Saving…" : "Save"}
+              </button>
             </div>
           )}
         </>
