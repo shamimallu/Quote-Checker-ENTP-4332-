@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>homi — investor pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Gabarito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --espresso: #28190e;
+    --dark-cocoa: #30251f;
+    --mocha: #403027;
+    --champagne: #d6bfa5;
+    --warm-cream: #f0e5d5;
+    --taupe: #a99683;
+    --soft-linen: #e6d8ca;
+    --cedar: #7a543d;
+    --sage: #829078;
+    --terracotta: #b86b62;
+    --gold: #b79a65;
+    --radius: 0.75rem;
+    --font-heading: "DM Serif Display", Georgia, serif;
+    --font-body: "Gabarito", system-ui, sans-serif;
+    --slide-w: 1280px;
+    --slide-h: 720px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; background: #000; font-family: var(--font-body); color: var(--warm-cream); }
+
+  .stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--espresso); overflow: hidden; }
+  .deck { position: relative; width: var(--slide-w); height: var(--slide-h); transform-origin: center center; flex: none; }
+
+  .slide { position: absolute; inset: 0; width: var(--slide-w); height: var(--slide-h); background: var(--espresso); display: none; flex-direction: column; overflow: hidden; }
+  .slide.active { display: flex; }
+
+  .slide-brand { position: absolute; top: 28px; left: 40px; font-family: var(--font-heading); font-size: 20px; color: var(--warm-cream); letter-spacing: 0.02em; opacity: 0.9; z-index: 5; }
+  .slide-eyebrow { position: absolute; top: 32px; right: 40px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--taupe); z-index: 5; }
+
+  .slide-inner { flex: 1; padding: 96px 64px 60px; display: flex; flex-direction: column; min-height: 0; }
+  .slide.appendix .slide-inner { padding: 88px 64px 52px; overflow-y: auto; }
+
+  .slide-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 40px 20px; font-size: 11px; color: var(--taupe); position: relative; z-index: 2; }
+  .slide-foot .citation { max-width: 72%; line-height: 1.4; }
+  .slide-foot .time-badge { border: 1px solid var(--mocha); border-radius: 999px; padding: 3px 12px; color: var(--champagne); white-space: nowrap; }
+  .slide-foot .slide-index { white-space: nowrap; margin-left: 12px; }
+
+  h1.headline { font-family: var(--font-heading); font-weight: 400; font-size: 52px; line-height: 1.12; color: var(--warm-cream); margin: 0 0 18px; max-width: 980px; }
+  .headline .accent { color: var(--champagne); }
+  .divider { width: 64px; height: 1px; background: var(--cedar); margin: 0 0 22px; }
+  .lede { font-size: 17px; color: var(--taupe); max-width: 680px; line-height: 1.55; margin: 0 0 8px; }
+
+  .pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--mocha); background: var(--dark-cocoa); border-radius: 999px; padding: 8px 16px; font-size: 14px; color: var(--warm-cream); }
+  .pill-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .card { background: var(--mocha); border: 1px solid var(--cedar); border-radius: var(--radius); padding: 22px 24px; }
+  .card h3 { font-family: var(--font-heading); font-weight: 400; font-size: 20px; margin: 0 0 8px; color: var(--warm-cream); }
+  .card p { font-size: 14px; color: var(--soft-linen); line-height: 1.5; margin: 0; }
+
+  .stat-huge { font-family: var(--font-heading); font-size: 104px; line-height: 1; color: var(--champagne); }
+  .stat-huge + .stat-label { font-size: 15px; color: var(--taupe); max-width: 320px; margin-top: 10px; }
+
+  .tag-today { color: var(--sage); }
+  .tag-assumption { color: var(--gold); }
+  .tag-missing { color: var(--terracotta); }
+  .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:10px; flex-shrink:0; }
+  .dot-sage { background: var(--sage); }
+  .dot-gold { background: var(--gold); }
+  .dot-terracotta { background: var(--terracotta); }
+  .dot-champagne { background: var(--champagne); }
+
+  .tagchip { display:inline-block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px; border-radius: 999px; }
+  .tagchip.verified { color: var(--sage); border: 1px solid rgba(130,144,120,0.5); background: rgba(130,144,120,0.08); }
+  .tagchip.estimated { color: var(--gold); border: 1px solid rgba(183,154,101,0.5); background: rgba(183,154,101,0.08); }
+  .tagchip.proposed { color: var(--champagne); border: 1px solid rgba(214,191,165,0.5); background: rgba(214,191,165,0.08); }
+
+  .placeholder { border: 1px dashed var(--gold); color: var(--gold); border-radius: var(--radius); padding: 14px 16px; font-size: 13px; font-style: italic; background: rgba(183,154,101,0.06); }
+  .mockup-banner { border: 1px dashed var(--gold); color: var(--gold); border-radius: var(--radius); padding: 9px 18px; font-size: 13px; font-weight: 500; text-align: center; background: rgba(183,154,101,0.08); margin-bottom: 12px; }
+
+  table.deck-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.deck-table th, table.deck-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--mocha); vertical-align: top; }
+  table.deck-table th { color: var(--champagne); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  table.deck-table td { color: var(--soft-linen); }
+  table.deck-table td.note { color: var(--taupe); font-size: 11.5px; font-style: italic; }
+  table.deck-table tr.highlight td { background: rgba(214,191,165,0.08); color: var(--warm-cream); }
+  table.deck-table.dense th, table.deck-table.dense td { padding: 8px 12px; }
+  .check-yes { color: var(--sage); font-weight: 700; }
+  .check-no { color: var(--taupe); }
+  .check-partial { color: var(--gold); }
+
+  .photo-frame { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--mocha); }
+  .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .bg-photo-slide { position: absolute; inset: 0; z-index: 0; }
+  .bg-photo-slide img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; }
+  .bg-photo-slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--espresso) 0%, var(--espresso) 58%, rgba(40,25,14,0.8) 80%, rgba(40,25,14,0.45) 100%); }
+  .slide-inner.over-photo { position: relative; z-index: 1; }
+  .stat-glass-panel { background: rgba(40,25,14,0.85); border: 1px solid var(--mocha); border-top: 2px solid var(--champagne); border-radius: var(--radius); padding: 28px 30px; }
+
+  .stage-icon { color: var(--champagne); }
+
+  .icon-row { display: flex; align-items: flex-start; gap: 14px; }
+  .icon-row .stage-icon-wrap { flex-shrink: 0; width: 30px; height: 30px; display:flex; align-items:center; justify-content:center; }
+
+  .stepper { display: flex; align-items: flex-start; gap: 8px; }
+  .stepper .step { flex: 1; min-width: 0; }
+  .stepper .step .t { font-size: 10.5px; color: var(--taupe); }
+  .stepper .step .n { font-family: var(--font-heading); font-size: 16px; color: var(--warm-cream); margin: 2px 0; }
+  .stepper .step .d { font-size: 11px; color: var(--soft-linen); line-height: 1.35; }
+  .stepper .step.active .n { color: var(--champagne); }
+  .stepper .arrow { color: var(--cedar); font-size: 16px; padding-top: 20px; flex-shrink: 0; }
+
+  .headshot-ph { width: 56px; height: 56px; border-radius: 50%; border: 1px dashed var(--gold); display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 10px; flex-shrink: 0; text-align: center; line-height: 1.2; }
+
+  .milestone-inline { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--soft-linen); flex-wrap: wrap; }
+  .milestone-inline .mnum { font-family: var(--font-heading); color: var(--champagne); font-size: 15px; margin-right: 4px; }
+  .milestone-inline .sep { color: var(--cedar); }
+
+  .wordmark-close { font-family: var(--font-heading); font-size: 86px; color: var(--warm-cream); text-align: center; line-height: 1; }
+  .wordmark-close + .tagline-close { text-align: center; color: var(--champagne); font-size: 18px; margin-top: 10px; }
+  .mission-close { text-align: center; color: var(--taupe); font-size: 13px; margin-top: 8px; font-style: italic; }
+
+  .notes { display: none; }
+
+  .chrome { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: rgba(40,25,14,0.92); border: 1px solid var(--mocha); border-radius: 999px; padding: 8px 16px; font-family: var(--font-body); font-size: 13px; color: var(--warm-cream); z-index: 50; backdrop-filter: blur(6px); }
+  .chrome button { background: var(--dark-cocoa); color: var(--warm-cream); border: 1px solid var(--mocha); border-radius: 999px; width: 32px; height: 32px; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+  .chrome button:hover { border-color: var(--champagne); }
+  .chrome button.wide { width: auto; padding: 0 14px; }
+  .chrome .counter { min-width: 56px; text-align: center; color: var(--taupe); }
+
+  .notes-panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 32vh; background: var(--dark-cocoa); border-top: 1px solid var(--mocha); color: var(--soft-linen); font-size: 15px; line-height: 1.6; padding: 18px 48px 64px; transform: translateY(100%); transition: transform 0.2s ease; z-index: 40; overflow-y: auto; }
+  .notes-panel.open { transform: translateY(0); }
+  .notes-panel .notes-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--champagne); margin-bottom: 8px; }
+
+  @media print {
+    body { background: var(--espresso); }
+    .chrome, .notes-panel { display: none !important; }
+    .stage { position: static; display: block; background: none; overflow: visible; }
+    .deck { position: static; transform: none !important; width: auto; height: auto; }
+    .slide { position: static; display: flex !important; width: 100vw; height: 100vh; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="deck" id="deck">
+
+    <!-- ============================= SLIDE 1 ============================= -->
+    <section class="slide active" data-time="1:00">
+      <div class="bg-photo-slide"><img src="assets/photos/roof.jpg" alt="" /></div>
+      <div class="slide-brand" style="font-size:34px; top:34px;">homi</div>
+      <div class="slide-eyebrow">01 · purpose + problem</div>
+      <div class="slide-inner over-photo" style="display:grid; grid-template-columns: 1.15fr 0.85fr; gap:44px; align-items:center;">
+        <div>
+          <h1 class="headline" style="font-size:50px;">Home repairs shouldn't be a guessing game.</h1>
+          <div class="divider"></div>
+          <p class="lede" style="margin-bottom:18px; font-size:16px;">A homeowner-first repair management platform — evaluate, manage, and protect every job.</p>
+          <div class="pill-row">
+            <span class="pill">unclear pricing</span>
+            <span class="pill">missing work</span>
+            <span class="pill">unclear terms</span>
+          </div>
+        </div>
+        <div class="stat-glass-panel" style="display:flex; gap:22px; align-items:flex-start;">
+          <div>
+            <div class="stat-huge">53<span style="font-size:44px;">%</span></div>
+            <div class="stat-label">of homeowners who hire a contractor go over budget</div>
+          </div>
+          <div style="border-left:1px solid var(--mocha); padding-left:20px;">
+            <div class="stat-huge" style="font-size:62px; color: var(--warm-cream);">46<span style="font-size:28px;">%</span></div>
+            <div class="stat-label">face a significant delay</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span class="citation">Source: Clever Real Estate, 2024 national survey of 1,000 U.S. homeowners.</span>
+        <span class="time-badge">⏱ 1:00</span>
+      </div>
+      <script type="text/plain" class="notes">Before we talk about homi, two real numbers: over half of homeowners who hire a contractor end up over budget, and nearly half face a real delay. Lots of things cause that -- weather, scheduling, change orders -- we're not claiming to fix all of it. What we built homi for is the specific part that's an information problem: unclear pricing, missing work, and terms nobody has time to read closely.
+
+(For the record, these stats are a verified 2024 Clever Real Estate survey -- full detail's in the appendix if anyone wants it.)</script>
+    </section>
+
+    <!-- ============================= SLIDE 2 ============================= -->
+    <section class="slide" data-time="0:45">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">02 · solution</div>
+      <div class="slide-inner">
+        <h1 class="headline">Before you sign. While it's underway. <span class="accent">After it's done.</span></h1>
+        <div class="divider"></div>
+        <div style="display:flex; align-items:stretch; gap:0; margin-top: 8px;">
+          <div style="flex:1; margin-right:18px;">
+            <div class="icon-row">
+              <div class="stage-icon-wrap"><svg class="stage-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6.2"/><line x1="14.6" y1="14.6" x2="20" y2="20"/></svg></div>
+              <div>
+                <div style="color:var(--champagne); font-size:12px; text-transform:uppercase; letter-spacing:0.08em;">before · evaluate</div>
+                <h3 style="font-size:19px; margin:6px 0 6px;">Quote Checker</h3>
+                <p style="font-size:14px;">Compare quotes before you sign — missing items, prices worth a second look, deposit &amp; warranty terms.</p>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:flex-start; color:var(--cedar); font-size:22px; padding-top:30px;">→</div>
+          <div style="flex:1; margin: 0 18px;">
+            <div class="icon-row">
+              <div class="stage-icon-wrap"><svg class="stage-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a1 1 0 0 1 1-1h4.2l1.8 2H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z"/></svg></div>
+              <div>
+                <div style="color:var(--champagne); font-size:12px; text-transform:uppercase; letter-spacing:0.08em;">during · manage</div>
+                <h3 style="font-size:19px; margin:6px 0 6px;">Job Files</h3>
+                <p style="font-size:14px;">Automatic alerts for high deposits, missing permits, no warranty on file, once you've hired.</p>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:flex-start; color:var(--cedar); font-size:22px; padding-top:30px;">→</div>
+          <div style="flex:1; margin-left:18px;">
+            <div class="icon-row">
+              <div class="stage-icon-wrap"><svg class="stage-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2.5l7.5 2.8v6c0 5-3.2 7.9-7.5 10.2-4.3-2.3-7.5-5.2-7.5-10.2v-6L12 2.5z"/></svg></div>
+              <div>
+                <div style="color:var(--champagne); font-size:12px; text-transform:uppercase; letter-spacing:0.08em;">after · protect</div>
+                <h3 style="font-size:19px; margin:6px 0 6px;">Warranty Vault</h3>
+                <p style="font-size:14px;">Record a warranty once — Job Files gently flags it if one's ever missing.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="height:1px; background:var(--mocha); margin:28px 0 18px;"></div>
+        <div style="display:flex; gap:12px; align-items:center;">
+          <span class="pill" style="font-size:12.5px;">+ Proof Log — a dated, photo-backed record of the work itself</span>
+          <span class="pill" style="font-size:12.5px;">+ Ask Gemini — in-app chat for a quick second opinion</span>
+          <span style="margin-left:auto; font-size:13px; color:var(--taupe);">One job, one file — not three separate apps.</span>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span class="citation">Every capability shown here is live in the app today.</span>
+        <span class="time-badge">⏱ 0:45</span>
+      </div>
+      <script type="text/plain" class="notes">This isn't three apps -- it's one job that gets more useful at each stage. Evaluate before you sign, manage while it's underway, protect once it's done. Proof Log and Ask Gemini ride along for the same journey -- five capabilities in total, all live today, not three.
+
+Worth knowing if it comes up: Quote Checker's extracted warranty text feeds one Job Files alert directly -- it doesn't automatically create a Warranty Vault entry for you. The Vault is its own record you add. Good to say plainly if asked, not something to dance around.</script>
+    </section>
+
+    <!-- ============================= SLIDE 3 ============================= -->
+    <section class="slide" data-time="0:45">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">03 · why now</div>
+      <div class="slide-inner" style="display:grid; grid-template-columns: 1fr 0.9fr; gap:40px; align-items:center;">
+        <div>
+          <h1 class="headline" style="font-size:46px;">The need is growing. <span class="accent">The technology is ready.</span></h1>
+          <div class="divider"></div>
+          <div style="display:flex; gap:28px; margin:22px 0 26px;">
+            <div>
+              <div class="stat-huge" style="font-size:80px;">42</div>
+              <div class="stat-label" style="max-width:220px;">years — median age of a U.S. owner-occupied home, the oldest it's ever been</div>
+            </div>
+            <div style="border-left:1px solid var(--mocha); padding-left:24px;">
+              <div class="stat-huge" style="font-size:80px; color:var(--warm-cream);">47<span style="font-size:36px;">%</span></div>
+              <div class="stat-label" style="max-width:240px;">NAHB labor-shortage index, Sept 2026 — up from 42% in Apr 2025</div>
+            </div>
+          </div>
+          <p class="lede" style="font-size:14.5px;">And AI can now turn a messy contractor PDF into structured line items — a capability that exists in homi today.</p>
+        </div>
+        <div class="photo-frame" style="height:440px;">
+          <img src="assets/photos/hvac.jpg" alt="Aging home HVAC system" />
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span class="citation">Source: NAHB Eye on Housing; U.S. Census American Community Survey.</span>
+        <span class="time-badge">⏱ 0:45</span>
+      </div>
+      <script type="text/plain" class="notes">Two things changed at once: the housing stock got older -- the median American home just turned 42 -- and the labor shortage is getting worse, not better, by NAHB's own count, 47% this September versus 42% back in April of last year. At the same time, AI finally got good enough to read a quote PDF and pull out real line items. That's genuinely new, and it's why homi is possible now. We haven't benchmarked that AI's accuracy at scale yet, and we'll say so if it comes up rather than oversell it.
+
+Correction note: the Discovery Report originally said "the median homeowner is 42" -- that's wrong. It's the median age of the house, not the person. Fixed here.</script>
+    </section>
+
+    <!-- ============================= SLIDE 4 ============================= -->
+    <section class="slide" data-time="1:00">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">04 · market size</div>
+      <div class="slide-inner">
+        <h1 class="headline" style="font-size:40px;">Sized from real households — <span class="accent">not repair industry dollars.</span></h1>
+        <div class="divider"></div>
+        <div style="display:flex; gap:28px; margin-bottom:22px;">
+          <div style="flex:1;">
+            <div style="display:flex; align-items:baseline; gap:10px;">
+              <span style="font-family:var(--font-heading); font-size:22px; color:var(--taupe);">TAM</span>
+              <span class="tagchip verified">verified — U.S. Census</span>
+            </div>
+            <div class="stat-huge" style="font-size:46px; margin-top:6px;">86.99M</div>
+            <p style="font-size:13px; color:var(--soft-linen); margin-top:4px;">owner-occupied households → <strong style="color:var(--warm-cream);">$6.96B–$8.35B</strong>/yr at homi's live price</p>
+          </div>
+          <div style="width:1px; background:var(--mocha);"></div>
+          <div style="flex:1;">
+            <div style="display:flex; align-items:baseline; gap:10px;">
+              <span style="font-family:var(--font-heading); font-size:22px; color:var(--taupe);">SAM</span>
+              <span class="tagchip estimated">estimated filter — our own</span>
+            </div>
+            <div class="stat-huge" style="font-size:46px; margin-top:6px;">14.8M</div>
+            <p style="font-size:13px; color:var(--soft-linen); margin-top:4px;">hire a $1,000+ pro &amp; are "AI-ready" → <strong style="color:var(--warm-cream);">$1.18B–$1.42B</strong>/yr</p>
+          </div>
+        </div>
+
+        <div style="border-radius:var(--radius); border:1px solid var(--champagne); background:rgba(214,191,165,0.06); padding:18px 24px; flex:1;">
+          <span class="tagchip proposed">illustrative, unvalidated</span>
+          <div style="display:flex; align-items:center; gap:16px; margin-top:12px; flex-wrap:wrap;">
+            <span style="font-size:13px; color:var(--taupe);">20 partnerships × 150 referrals/yr × 5% conversion</span>
+            <span style="color:var(--cedar); font-size:18px;">=</span>
+            <span style="font-family:var(--font-heading); font-size:38px; color:var(--champagne);">150 customers</span>
+            <span style="color:var(--cedar); font-size:18px;">→</span>
+            <span style="font-family:var(--font-heading); font-size:38px; color:var(--warm-cream);">$12,000–$14,400<span style="font-size:16px; color:var(--taupe);">/yr</span></span>
+          </div>
+          <p style="font-size:11.5px; color:var(--taupe); margin-top:10px;">A bottom-up channel model, not just "capture 1% of the market." Full scenarios &amp; initial-customer detail: Appendix A3.</p>
+        </div>
+
+        <div style="margin-top:14px; text-align:right;">
+          <span style="font-size:12px; color:var(--champagne); font-weight:600;">Ceilings, not booked revenue.</span>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span class="citation">Households: U.S. Census Bureau, Q2 2026. AI-readiness filter: Pew Research, 2025 — a proxy with known limitations, detailed in the appendix.</span>
+        <span class="time-badge">⏱ 1:00</span>
+      </div>
+      <script type="text/plain" class="notes">We size this from real households at our real price, not total repair spending. The 86.99 million TAM is a verified Census count; the 14.8 million SAM is our own estimate on top of it, and we say that plainly. Rather than just claiming a percent of that number, we worked out an actual bottom-up calculation: twenty inspector and agent partnerships, each referring about 150 homeowners a year, converting at 5%, gets us to 150 paying customers and twelve to fourteen thousand dollars a year from that one channel alone. Every number in it is a placeholder we'd validate with a real pilot -- we're showing the method, not claiming the result.</script>
+    </section>
+
+    <!-- ============================= SLIDE 5 ============================= -->
+    <section class="slide" data-time="1:00">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">05 · competition + defensibility</div>
+      <div class="slide-inner">
+        <h1 class="headline" style="font-size:42px;">Homeowner-first. <span class="accent">One connected repair lifecycle.</span></h1>
+        <div class="divider"></div>
+        <div style="display:flex; gap:32px; margin-bottom:20px;">
+          <div class="icon-row" style="flex:1;"><span class="dot dot-champagne" style="margin-top:7px;"></span><p style="font-size:13.5px; color:var(--soft-linen); margin:0;"><strong style="color:var(--warm-cream);">Homeowner-first</strong> — every decision is built to help the homeowner choose well, not to win a contractor's business.</p></div>
+          <div class="icon-row" style="flex:1;"><span class="dot dot-champagne" style="margin-top:7px;"></span><p style="font-size:13.5px; color:var(--soft-linen); margin:0;"><strong style="color:var(--warm-cream);">Connected repair lifecycle</strong> — quote comparison plus what happens after you hire, together.</p></div>
+          <div class="icon-row" style="flex:1;"><span class="dot dot-champagne" style="margin-top:7px;"></span><p style="font-size:13.5px; color:var(--soft-linen); margin:0;"><strong style="color:var(--warm-cream);">Independent by design</strong> — no contractor pays for placement or referral, ever.</p></div>
+        </div>
+        <table class="deck-table" style="font-size:15px; flex:1;">
+          <thead><tr><th style="width:24%;">&nbsp;</th><th>Thumbtack / Angi</th><th>HomeZada</th><th>QuoteChecker.ai</th><th style="color:var(--champagne); background:rgba(214,191,165,0.12);">homi</th></tr></thead>
+          <tbody>
+            <tr><td>Paid by</td><td>Contractor<br/><span class="note">self-reported</span></td><td>Homeowner</td><td>—</td><td class="highlight"><strong>Homeowner only</strong></td></tr>
+            <tr><td>Compares quotes</td><td class="check-no">✗</td><td class="check-no">✗</td><td class="check-yes">✓</td><td class="highlight check-yes" style="font-weight:700;">✓</td></tr>
+            <tr><td>Manages job after hire</td><td class="check-no">✗</td><td class="check-partial">◐ partial</td><td class="check-no">✗</td><td class="highlight check-yes" style="font-weight:700;">✓</td></tr>
+          </tbody>
+        </table>
+        <p class="lede" style="font-size:11.5px; margin-top:12px;">Longer-term defensibility is still a hypothesis we're testing, with specific tests attached — full detail in Appendix A1.</p>
+      </div>
+      <div class="slide-foot">
+        <span class="citation">Competitor pricing and positioning per each company's own public materials.</span>
+        <span class="time-badge">⏱ 1:00</span>
+      </div>
+      <script type="text/plain" class="notes">Three things are true about homi today: we're funded by the homeowner, we cover more of the job than anyone we've looked at, and no contractor pays us to be recommended. Those competitor numbers in the table are each company's own public claims -- we're upfront about that rather than presenting them as independently verified. The deeper moat, things like switching costs and data advantage, is a real hypothesis with tests attached, not a settled advantage -- that detail's in the appendix for anyone who wants to dig in.</script>
+    </section>
+
+    <!-- ============================= SLIDE 6 ============================= -->
+    <section class="slide" data-time="1:30">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">06 · product demo</div>
+      <div class="slide-inner">
+        <h1 class="headline" style="font-size:36px; margin-bottom:12px;">A 90-second walkthrough: <span class="accent">one water heater, two quotes.</span></h1>
+        <div class="stepper" style="margin:4px 0 14px;">
+          <div class="step"><div class="t">0:05</div><div class="n">Home</div><div class="d">wordmark, four sections</div></div>
+          <div class="arrow">→</div>
+          <div class="step active"><div class="t">0:30 · evaluate</div><div class="n">Quote Checker</div><div class="d">Reliable Plumbing vs. Dallas Home Services — missing permit, price worth a second look</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="t">0:20 · manage</div><div class="n">Job Files</div><div class="d">"Hired" → live alert: "Deposit is over 30%"</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="t">0:15 · log it</div><div class="n">Proof Log</div><div class="d">dated photo note on the same job</div></div>
+          <div class="arrow">→</div>
+          <div class="step"><div class="t">0:20 · protect</div><div class="n">Warranty Vault</div><div class="d">same water heater's warranty, status computed</div></div>
+        </div>
+        <div class="mockup-banner">Shown below: mockups built to match the real app, not live screenshots — we'll swap these in once available.</div>
+        <div style="display:flex; gap:12px; flex:1; min-height:0;">
+          <div style="flex:1.3; border-radius:var(--radius); border:1px solid var(--mocha); overflow:hidden; background:var(--dark-cocoa); display:flex; align-items:center;">
+            <img src="assets/screenshots/quote-checker-mock.png" alt="Quote Checker comparison — mockup, not a live screenshot" style="width:100%; height:100%; object-fit:contain;" />
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
+            <div style="border-radius:var(--radius); border:1px solid var(--mocha); overflow:hidden; background:var(--dark-cocoa); flex:0 0 90px; display:flex; align-items:center;">
+              <img src="assets/screenshots/job-files-mock.png" alt="Job Files alert — mockup, not a live screenshot" style="width:100%; height:100%; object-fit:contain; display:block;" />
+            </div>
+            <div style="border-radius:var(--radius); border:1px solid var(--mocha); overflow:hidden; background:var(--dark-cocoa); flex:1; display:flex; align-items:center;">
+              <img src="assets/screenshots/warranty-vault-mock.png" alt="Warranty Vault card — mockup, not a live screenshot" style="width:100%; height:100%; object-fit:contain;" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span class="citation">Alert copy and warranty logic shown are live in the app today; the panels above are mockups pending real screenshots.</span>
+        <span class="time-badge">⏱ 1:30</span>
+      </div>
+      <script type="text/plain" class="notes">I'll show you the actual app live, not these images -- same water heater example throughout: Reliable Plumbing Co. at $1,875 against Dallas Home Services at $1,700. Watch what homi surfaces before you'd sign, while the job's underway, a quick Proof Log photo along the way, and after it's done.
+
+DEMO RISK: Gemini's free tier is rate-limited (~5 req/min) -- pre-run the comparison before going on stage. If the live app fails, cut to the backup recording (Appendix A7).
+
+HONESTY NOTE: if showing these slides as-is, say out loud that the three panels are mockups, not screenshots.</script>
+    </section>
+
+    <!-- ============================= SLIDE 7 ============================= -->
+    <section class="slide" data-time="0:45">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">07 · business model + unit economics</div>
+      <div class="slide-inner">
+        <h1 class="headline" style="font-size:40px;">Free to evaluate. <span class="accent">Paid to manage and protect.</span></h1>
+        <div class="divider"></div>
+        <div style="display:flex; align-items:baseline; gap:16px; margin-bottom:20px;">
+          <span class="stat-huge" style="font-size:88px;">$8<span style="font-size:22px; color:var(--taupe);">/mo</span></span>
+          <span style="color:var(--mocha); font-size:26px;">or</span>
+          <span class="stat-huge" style="font-size:88px; color:var(--warm-cream);">$80<span style="font-size:22px; color:var(--taupe);">/yr</span></span>
+          <span class="pill" style="font-size:11.5px; color:var(--sage); border-color:rgba(130,144,120,0.5); margin-left:4px;">save $16/yr paying annually</span>
+          <span style="margin-left:auto; font-size:12px; color:var(--sage); align-self:flex-end;">live today, via Stripe</span>
+        </div>
+        <div style="display:flex; gap:18px; flex:1; min-height:0;">
+          <div style="flex:1.1; border-radius:var(--radius); background:var(--dark-cocoa); border:1px solid var(--mocha); padding:20px 22px;">
+            <h3 style="font-size:18px; margin:0 0 10px;">Free</h3>
+            <ul style="margin:0; padding-left:18px; color:var(--soft-linen); font-size:14px; line-height:1.9;"><li>Quote Checker</li><li>Proof Log</li></ul>
+          </div>
+          <div style="flex:1.1; border-radius:var(--radius); background:rgba(214,191,165,0.09); border:1.5px solid var(--champagne); padding:20px 22px;">
+            <h3 style="font-size:18px; margin:0 0 10px; color:var(--champagne);">Premium</h3>
+            <ul style="margin:0; padding-left:18px; color:var(--soft-linen); font-size:14px; line-height:1.9;"><li>Job Files</li><li>Warranty Vault</li></ul>
+          </div>
+          <div style="flex:1.4; display:flex; flex-direction:column; justify-content:center; padding-left:8px;">
+            <div style="font-family:var(--font-heading); font-size:28px; color:var(--champagne);">LTV $180–$216</div>
+            <div style="font-size:12.5px; color:var(--taupe); margin-top:4px;">÷ $45 CAC assumption = 4:1–4.8:1</div>
+            <div class="tag-assumption" style="font-size:11px; margin-top:6px;">projection — zero paying customers today</div>
+            <p style="font-size:11.5px; color:var(--soft-linen); margin-top:14px; line-height:1.5;">Assumes: 3-yr customer life · 75% gross margin · $45 CAC — all unvalidated. Retention is a hypothesis to test. Full cost detail: Appendix A4.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span class="citation">$8/mo and $80/yr are live via Stripe today. LTV/CAC are projections, not results.</span>
+        <span class="time-badge">⏱ 0:45</span>
+      </div>
+      <script type="text/plain" class="notes">$8 a month or $80 a year is real, live, and working through Stripe today -- paying annually saves $16. Everything past that price is a projection: lifetime value of $180 to $216, divided by a $45 customer-acquisition-cost assumption, which is where the 4-to-1 to 4.8-to-1 ratio actually comes from -- not a number we picked for effect. We show the range, not a single midpoint, because that's honestly what the math produces. Three-year retention, 75% margin, that $45 CAC figure -- all disclosed assumptions, none of them measured yet. Full cost math is in the appendix for whoever wants it.</script>
+    </section>
+
+    <!-- ============================= SLIDE 8 ============================= -->
+    <section class="slide" data-time="0:45">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">08 · team + closing</div>
+      <div class="slide-inner">
+        <h1 class="headline" style="font-size:36px; margin-bottom:14px;">Meet the team behind homi.</h1>
+        <div style="display:flex; gap:14px; margin-bottom:14px;">
+          <div class="card" style="flex:1; display:flex; gap:12px; padding:16px;">
+            <div class="headshot-ph">photo<br/>optional</div>
+            <div><h3 style="font-size:14px; margin:0 0 3px;">Shami Mallu</h3><p style="font-size:11px; margin-bottom:4px;">Landing page, Supabase auth, Gemini, Job Files</p><p style="font-size:10px; color:var(--gold); font-style:italic; margin:0;">[major / background]</p></div>
+          </div>
+          <div class="card" style="flex:1; display:flex; gap:12px; padding:16px;">
+            <div class="headshot-ph">photo<br/>optional</div>
+            <div><h3 style="font-size:14px; margin:0 0 3px;">Annia Correa</h3><p style="font-size:11px; margin-bottom:4px;">Quote Checker (AI read + compare), Proof Log, PRD</p><p style="font-size:10px; color:var(--gold); font-style:italic; margin:0;">[major / background]</p></div>
+          </div>
+          <div class="card" style="flex:1; display:flex; gap:12px; padding:16px;">
+            <div class="headshot-ph">photo<br/>optional</div>
+            <div><h3 style="font-size:14px; margin:0 0 3px;">Osandi V. Kahandawala</h3><p style="font-size:11px; margin-bottom:4px;">Warranty Vault, Gemini reading, scanning</p><p style="font-size:10px; color:var(--gold); font-style:italic; margin:0;">[major / background]</p></div>
+          </div>
+          <div class="card" style="flex:1; display:flex; gap:12px; padding:16px;">
+            <div class="headshot-ph">photo<br/>optional</div>
+            <div><h3 style="font-size:14px; margin:0 0 3px;">Brightlyn Victor</h3><p style="font-size:11px; margin-bottom:4px;">Supabase DB/login, sidebar, Stripe Premium</p><p style="font-size:10px; color:var(--gold); font-style:italic; margin:0;">[major / background]</p></div>
+          </div>
+        </div>
+        <div class="milestone-inline" style="margin-bottom:16px;">
+          <span><span class="mnum">1</span>Customer validation</span><span class="sep">→</span>
+          <span><span class="mnum">2</span>Pilot launch</span><span class="sep">→</span>
+          <span><span class="mnum">3</span>Willingness-to-pay testing</span><span class="sep">→</span>
+          <span><span class="mnum">4</span>Retention testing</span>
+        </div>
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+          <div class="wordmark-close">homi</div>
+          <div class="tagline-close">Your home, organized.</div>
+          <div class="mission-close">More confidence. Less uncertainty. Every step of the way.</div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span class="citation">Contributions verified from GitHub commit and pull-request history. No funding request on this slide.</span>
+        <span class="time-badge">⏱ 0:45</span>
+      </div>
+      <script type="text/plain" class="notes">This isn't a mockup team -- four of us shipped the app you just watched, 26 pull requests of it. What's left isn't "can we build it," it's proving the business assumptions we've been upfront about tonight: real customer validation, a small pilot, willingness-to-pay testing, retention testing. No funding ask tonight -- just where we're headed next.</script>
+    </section>
+
+    <!-- ========================= APPENDIX DIVIDER ========================= -->
+    <section class="slide appendix">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">appendix</div>
+      <div class="slide-inner" style="justify-content:center; align-items:center; text-align:center;">
+        <h1 class="headline" style="max-width:none;">Appendix</h1>
+        <p class="lede" style="max-width:640px;">Supporting evidence, detailed calculations, sources, customer research, competitor detail, financial assumptions, and technical evidence. Not part of the timed 7:30 pitch — reference material for Q&amp;A.</p>
+      </div>
+      <div class="slide-foot"><span class="citation">pitch/market-size.md · pitch/pitch-plan.md · pitch/investor-critique.md · pitch/investor-qa.md · Discovery Report</span><span></span></div>
+    </section>
+
+    <!-- ============================= A1 ============================= -->
+    <section class="slide appendix">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">A1 · full competitor matrix + moat detail</div>
+      <div class="slide-inner">
+        <h1 class="headline" style="font-size:32px;">Competitor detail</h1>
+        <div class="divider"></div>
+        <table class="deck-table dense">
+          <thead><tr><th>Company</th><th>Pricing / funding</th><th>Target customer</th><th>Quote comparison</th><th>Job lifecycle mgmt</th><th>Paid by</th><th>Verification</th></tr></thead>
+          <tbody>
+            <tr><td>Thumbtack</td><td>Lead-gen; "$600B industry," "&lt;10% online" (company claim)</td><td>Consumers seeking any local pro</td><td>No</td><td>No</td><td>Contractor (lead fees)</td><td>Company's own stated figures — not third-party verified</td></tr>
+            <tr><td>Angi</td><td>Lead-gen; 2026 pulse: 43% of hires went over estimate</td><td>Consumers seeking any local pro</td><td>No</td><td>No</td><td>Contractor (lead fees)</td><td>Corroborated by one secondary source (KBB Online); Angi's own release not directly accessed</td></tr>
+            <tr><td>HomeZada</td><td>$99/yr Premium reported — sources range $79–$189/yr by tier/date</td><td>Homeowners wanting maintenance/warranty tracking</td><td>No</td><td>Partial (maintenance, warranty, not quotes)</td><td>Homeowner</td><td>Current live price not confirmed — check homezada.com/pricing</td></tr>
+            <tr><td>QuoteChecker.ai</td><td>Not stated in source material</td><td>Homeowners checking one quote</td><td>Yes</td><td>No</td><td>Unknown</td><td>Scope only, from Discovery Report p.6</td></tr>
+            <tr class="highlight"><td>homi</td><td>$8/mo or $80/yr (live, Stripe)</td><td>Homeowners managing a repair job</td><td>Yes</td><td>Yes</td><td>Homeowner only</td><td>Live in the app today</td></tr>
+          </tbody>
+        </table>
+        <h3 style="font-family:var(--font-heading); font-weight:400; font-size:17px; color:var(--warm-cream); margin:16px 0 8px;">Moat hypotheses &amp; proposed tests (unproven)</h3>
+        <div style="display:flex; gap:14px;">
+          <div class="card" style="flex:1; padding:14px 16px;"><p style="font-size:12px;"><strong style="color:var(--warm-cream);">Switching costs</strong> — leaving is harder once records live in homi. Test: does a homeowner upload a second job?</p></div>
+          <div class="card" style="flex:1; padding:14px 16px;"><p style="font-size:12px;"><strong style="color:var(--warm-cream);">Data advantage</strong> — comparisons may improve with more quotes seen. Test: does suggestion-acceptance rate rise with volume?</p></div>
+          <div class="card" style="flex:1; padding:14px 16px;"><p style="font-size:12px;"><strong style="color:var(--warm-cream);">Trust from independence</strong> — not paid by contractors. Test: 90-day active retention.</p></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span class="citation">Discovery Report pp. 6–7; pitch/market-size.md verification log.</span><span></span></div>
+    </section>
+
+    <!-- ============================= A2 ============================= -->
+    <section class="slide appendix">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">A2 · customer research</div>
+      <div class="slide-inner">
+        <h1 class="headline" style="font-size:32px;">Six synthetic interviews — <span class="accent" style="font-size:22px;">not real customer evidence</span></h1>
+        <div class="divider"></div>
+        <div class="placeholder" style="margin-bottom:16px;">SYNTHETIC AI-GENERATED INTERVIEWS — fictional personas, not real customers. Hypotheses only; not evidence. (Discovery Report's own disclosure, pp. 13–35.)</div>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px;">
+          <div class="card" style="padding:14px 16px;"><h3 style="font-size:14px;">Jessica Martinez</h3><p style="font-size:12px;">First-time homeowner. Caught by surprise AC cost; wants OCR of existing paperwork, not retyping.</p></div>
+          <div class="card" style="padding:14px 16px;"><h3 style="font-size:14px;">Sarah Thompson</h3><p style="font-size:12px;">Busy parent, 2 kids. Wants homi to split responsibility with her spouse, not just add another app to her.</p></div>
+          <div class="card" style="padding:14px 16px;"><h3 style="font-size:14px;">Robert Wilson</h3><p style="font-size:12px;">25-year DIY homeowner/engineer. Distrusts contractor-paid recommendations; wants sourced, verifiable numbers.</p></div>
+          <div class="card" style="padding:14px 16px;"><h3 style="font-size:14px;">Michael Reynolds</h3><p style="font-size:12px;">DIY repair enthusiast. Prefers pay-per-use over subscription; wants manufacturer-documented part ID.</p></div>
+          <div class="card" style="padding:14px 16px;"><h3 style="font-size:14px;">Daniel Garcia</h3><p style="font-size:12px;">1-property landlord. Prefers a one-time report over a recurring subscription for a single rental.</p></div>
+          <div class="card" style="padding:14px 16px;"><h3 style="font-size:14px;">Patricia Bennett</h3><p style="font-size:12px;">8-property investor. Thinks homeowner and investor needs likely can't be served by the same app at launch.</p></div>
+        </div>
+        <div class="placeholder" style="margin-top:16px;">[INSERT REAL CUSTOMER FINDING — zero real customer interviews conducted to date; the Discovery Report itself calls these "definitely necessary" before trusting the synthetic hypotheses above.]</div>
+      </div>
+      <div class="slide-foot"><span class="citation">Discovery Report pp. 3–5, 13–35.</span><span></span></div>
+    </section>
+
+    <!-- ============================= A3 ============================= -->
+    <section class="slide appendix">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">A3 · market sizing + acquisition model</div>
+      <div class="slide-inner">
+        <h1 class="headline" style="font-size:30px;">Verified sizing, and a bottom-up acquisition model</h1>
+        <div class="divider"></div>
+        <table class="deck-table dense">
+          <thead><tr><th>Tier</th><th>Households</th><th>@ $8/mo × 12</th><th>@ $80/yr</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>TAM</td><td>86,990,000</td><td>$8.35B</td><td>$6.96B</td><td><span class="tag-today">Household count verified</span></td></tr>
+            <tr><td>SAM</td><td>14,788,300</td><td>$1.42B</td><td>$1.18B</td><td><span class="tag-assumption">50% "hires a pro" is an internal estimate</span></td></tr>
+            <tr><td>SOM — conservative</td><td>36,971</td><td>$3.5M</td><td>$3.0M</td><td><span class="tag-assumption">0.25% of SAM, scenario</span></td></tr>
+            <tr class="highlight"><td>SOM — base</td><td>147,883</td><td>$14.2M</td><td>$11.8M</td><td><span class="tag-assumption">1% of SAM — no independent benchmark found</span></td></tr>
+            <tr><td>SOM — optimistic</td><td>443,649</td><td>$42.6M</td><td>$35.5M</td><td><span class="tag-assumption">3% of SAM, scenario</span></td></tr>
+          </tbody>
+        </table>
+        <h3 style="font-family:var(--font-heading); font-weight:400; font-size:15px; color:var(--warm-cream); margin:14px 0 6px;">Illustrative bottom-up acquisition model — assumptions only, not yet tested</h3>
+        <table class="deck-table dense">
+          <thead><tr><th>Input</th><th>Illustrative value</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Inspector / agent partnerships</td><td>20</td><td class="note">placeholder assumption</td></tr>
+            <tr><td>Referrals per partnership / year</td><td>~150</td><td class="note">placeholder assumption</td></tr>
+            <tr><td>Referral-to-customer conversion</td><td>5%</td><td class="note">placeholder assumption</td></tr>
+            <tr class="highlight"><td>→ Year-one customers, this channel</td><td>≈150</td><td class="note">derived from the assumptions above, not a forecast</td></tr>
+            <tr class="highlight"><td>→ Annualized revenue, this channel</td><td>$12,000–$14,400</td><td class="note">150 customers × $80/yr to $96/yr — same caveat as above</td></tr>
+          </tbody>
+        </table>
+        <p class="lede" style="margin-top:10px; font-size:11.5px;">These inputs demonstrate the model's structure — none have been tested with a real partner yet. All figures on this page are theoretical ceilings or illustrative placeholders, not booked or projected company revenue.</p>
+      </div>
+      <div class="slide-foot"><span class="citation">U.S. Census Bureau HVS Q2 2026; Pew Research Center, 2025; Discovery Report p.2 (referral channel concept).</span><span></span></div>
+    </section>
+
+    <!-- ============================= A4 ============================= -->
+    <section class="slide appendix">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">A4 · unit economics worksheet</div>
+      <div class="slide-inner">
+        <h1 class="headline" style="font-size:32px;">Original model vs. price-corrected vs. real costs</h1>
+        <div class="divider"></div>
+        <table class="deck-table dense">
+          <thead><tr><th>Input</th><th>Discovery Report (p.10)</th><th>Recalculated (this session)</th></tr></thead>
+          <tbody>
+            <tr><td>Annual price</td><td>$60/yr (placeholder)</td><td class="highlight">$80/yr or $96/yr (live Stripe price)</td></tr>
+            <tr><td>Gross margin</td><td>75% (assumption)</td><td>75% (unchanged assumption — see margin caveat below)</td></tr>
+            <tr><td>Customer lifetime</td><td>3 years (assumption)</td><td>3 years (unchanged assumption)</td></tr>
+            <tr><td>Lifetime gross profit</td><td>$135</td><td class="highlight">$180 (annual plan) – $216 (monthly plan)</td></tr>
+            <tr><td>CAC target</td><td>&lt;$45</td><td>&lt;$45 (unchanged — a spending goal, not price-derived)</td></tr>
+            <tr><td>LTV:CAC</td><td>3:1</td><td class="highlight">4:1 – 4.8:1</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:16px; display:flex; gap:16px;">
+          <div class="card" style="flex:1; padding:14px 16px;"><h3 style="font-size:14px;">Stripe fees</h3><p style="font-size:12px;">2.9% + $0.30/txn. Annual billing ≈$2.62/yr; monthly billing ≈$6.38/yr — annual is cheaper in fees alone. (Verified, stripe.com/pricing.)</p></div>
+          <div class="card" style="flex:1; padding:14px 16px;"><h3 style="font-size:14px;">Gemini inference</h3><p style="font-size:12px;">$0 today (free tier); paid Flash-tier ≈$0.75/$3.75 per 1M input/output tokens. Illustrative per-use estimate: well under $0.01. Ask Gemini chat cost is entirely unmodeled.</p></div>
+          <div class="card" style="flex:1; padding:14px 16px;"><h3 style="font-size:14px;">Supabase</h3><p style="font-size:12px;">Pro plan $25+/mo — a <em>fixed</em> cost, not per-customer. Dominates the real margin at today's near-zero customer count.</p></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span class="citation">ai.google.dev/gemini-api/docs/pricing; supabase.com/pricing; stripe.com/pricing — checked this session.</span><span></span></div>
+    </section>
+
+    <!-- ============================= A5 ============================= -->
+    <section class="slide appendix">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">A5 · technical evidence</div>
+      <div class="slide-inner">
+        <h1 class="headline" style="font-size:32px;">What's actually running</h1>
+        <div class="divider"></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+          <div class="card" style="padding:14px 16px;"><h3 style="font-size:14px;">Stack</h3><p style="font-size:12px;">Next.js 16 (App Router), React 19, TypeScript, Tailwind v4, Supabase (Postgres + auth + storage), Stripe, Vercel.</p></div>
+          <div class="card" style="padding:14px 16px;"><h3 style="font-size:14px;">AI providers</h3><p style="font-size:12px;">Claude (@anthropic-ai/sdk, default) or Gemini (@google/genai, via AI_PROVIDER=gemini) for the two Quote Checker routes. No automatic Claude fallback — a deliberate cost decision.</p></div>
+          <div class="card" style="padding:14px 16px;"><h3 style="font-size:14px;">Security model</h3><p style="font-size:12px;">Supabase row-level security scopes every table to its owner; a database trigger only lets a person attach their own contractor to a job.</p></div>
+          <div class="card" style="padding:14px 16px;"><h3 style="font-size:14px;">Premium gate</h3><p style="font-size:12px;">Stripe is the sole source of truth for Premium status — no webhooks, nothing duplicated in Supabase. Enforced at the page level only today, not the database level.</p></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span class="citation">CLAUDE.md.</span><span></span></div>
+    </section>
+
+    <!-- ============================= A6 ============================= -->
+    <section class="slide appendix">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">A6 · team contribution detail</div>
+      <div class="slide-inner">
+        <h1 class="headline" style="font-size:32px;">Full PR history</h1>
+        <div class="divider"></div>
+        <table class="deck-table dense">
+          <thead><tr><th>Author</th><th>Key merged / open PRs</th></tr></thead>
+          <tbody>
+            <tr><td>Shami Mallu</td><td>#1 landing page · #4 Muse button · #8 Supabase jobs DB · #9 Google sign-in · #11 Gemini chat history · #12 Vercel Analytics · #14–15 Gemini fixes · #16 Job Files · #20 login timeout · #21 docs</td></tr>
+            <tr><td>Annia Correa</td><td>#2 Quote Checker · #19 Proof Log · #25 PRD (open)</td></tr>
+            <tr><td>Osandi V. Kahandawala</td><td>#3 Warranty Vault · #7 Gemini quote reading · #22 scan-only Warranty Vault · #23–24 scanning features (open)</td></tr>
+            <tr><td>Brightlyn Victor</td><td>#5–6 Supabase DB/login · #17 sidebar · #18 Stripe Premium · #26 Premium + sidebar polish (open)</td></tr>
+          </tbody>
+        </table>
+        <div class="placeholder" style="margin-top:16px;">[INSERT ONE TRUE SENTENCE PER TEAMMATE — major/background relevant to this project; headshots optional]</div>
+      </div>
+      <div class="slide-foot"><span class="citation">git shortlog -sne --all; gh pr list --state all.</span><span></span></div>
+    </section>
+
+    <!-- ============================= A7 ============================= -->
+    <section class="slide appendix">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">A7 · backup demo</div>
+      <div class="slide-inner" style="justify-content:center;">
+        <h1 class="headline" style="font-size:32px;">Backup demo recording</h1>
+        <div class="divider"></div>
+        <div class="placeholder" style="padding:40px; font-size:16px; text-align:center;">[INSERT BACKUP DEMO RECORDING HERE — pitch/demo-backup.mp4]<br/><br/>Not yet recorded. Record the same 90-second before/during/after sequence as Slide 6 (same water heater example) ahead of the live presentation, and embed or link it here as a fallback if the live app isn't reachable.</div>
+      </div>
+      <div class="slide-foot"><span class="citation">pitch/pitch-plan.md, Slide 6 notes.</span><span></span></div>
+    </section>
+
+    <!-- ============================= A8 ============================= -->
+    <section class="slide appendix">
+      <div class="slide-brand">homi</div>
+      <div class="slide-eyebrow">A8 · known gaps</div>
+      <div class="slide-inner">
+        <h1 class="headline" style="font-size:32px;">What's still open, ranked</h1>
+        <div class="divider"></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:14px; font-size:13px;">
+          <div class="card" style="padding:14px 16px;"><div class="tag-missing" style="font-size:12px;">P0</div><ul style="margin:8px 0 0; padding-left:16px; color:var(--soft-linen); line-height:1.6;"><li>Merge PR #25 or say "pending" live</li><li>Pre-seed the demo before Gemini rate-limits it</li><li>Replace the 3 mockups with real screenshots once sign-in works</li></ul></div>
+          <div class="card" style="padding:14px 16px;"><div class="tag-assumption" style="font-size:12px;">P1</div><ul style="margin:8px 0 0; padding-left:16px; color:var(--soft-linen); line-height:1.6;"><li>Record backup demo video</li><li>Confirm HomeZada's live price</li><li>Run real customer interviews</li><li>Validate the bottom-up acquisition model's assumptions with real partner conversations</li></ul></div>
+          <div class="card" style="padding:14px 16px;"><div class="tag-missing" style="font-size:12px; color:var(--taupe);">P2</div><ul style="margin:8px 0 0; padding-left:16px; color:var(--soft-linen); line-height:1.6;"><li>Source the "50% hire a pro" estimate externally</li><li>Age-adjusted AI-adoption figure</li><li>Locate Session 10 panel feedback</li><li>Moderated user-testing notes</li><li>Vercel Analytics numbers, if any</li><li>Team background sentences + optional headshots</li></ul></div>
+        </div>
+        <p class="lede" style="font-size:11.5px; margin-top:14px;">Resolved since the last pass (removed from this list): labor-shortage comparison dates corrected; adversarial competitor language softened; bottom-up acquisition model added and brought onto the main slide; Slide 4 timing indicator restored; repetitive card layouts reworked across Slides 2, 3, 5, 6, 8.</p>
+      </div>
+      <div class="slide-foot"><span class="citation">pitch/pitch-plan.md, pitch/investor-critique.md, pitch/investor-qa.md — full prioritized gap list.</span><span></span></div>
+    </section>
+
+  </div>
+</div>
+
+<div class="chrome">
+  <button id="prevBtn" title="Previous (←)">‹</button>
+  <div class="counter"><span id="slideNum">1</span> / <span id="slideTotal">1</span></div>
+  <button id="nextBtn" title="Next (→)">›</button>
+  <button id="notesBtn" class="wide" title="Toggle speaker notes (N)">Notes</button>
+  <button id="fullscreenBtn" class="wide" title="Fullscreen (F)">⛶ Full screen</button>
+</div>
+
+<div class="notes-panel" id="notesPanel">
+  <div class="notes-label">Speaker notes</div>
+  <div id="notesContent"></div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let current = 0;
+
+  const deck = document.getElementById('deck');
+  const slideNum = document.getElementById('slideNum');
+  const slideTotal = document.getElementById('slideTotal');
+  const notesPanel = document.getElementById('notesPanel');
+  const notesContent = document.getElementById('notesContent');
+
+  slideTotal.textContent = slides.length;
+
+  function renderSlideIndexes() {
+    slides.forEach((s, i) => {
+      let foot = s.querySelector('.slide-foot');
+      if (!foot) return;
+      let idx = foot.querySelector('.slide-index');
+      if (!idx) {
+        idx = document.createElement('span');
+        idx.className = 'slide-index';
+        foot.appendChild(idx);
+      }
+      idx.textContent = (i + 1) + ' / ' + slides.length;
+    });
+  }
+  renderSlideIndexes();
+
+  function showSlide(i) {
+    slides[current].classList.remove('active');
+    current = (i + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    slideNum.textContent = current + 1;
+    updateNotes();
+  }
+
+  function updateNotes() {
+    const notesEl = slides[current].querySelector('.notes');
+    notesContent.textContent = notesEl ? notesEl.textContent.trim() : '(no notes for this slide)';
+  }
+  updateNotes();
+
+  document.getElementById('prevBtn').addEventListener('click', () => showSlide(current - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => showSlide(current + 1));
+  document.getElementById('notesBtn').addEventListener('click', () => notesPanel.classList.toggle('open'));
+  document.getElementById('fullscreenBtn').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); showSlide(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showSlide(current - 1); }
+    else if (e.key.toLowerCase() === 'n') { notesPanel.classList.toggle('open'); }
+    else if (e.key.toLowerCase() === 'f') { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+    else if (e.key === 'Home') { showSlide(0); }
+    else if (e.key === 'End') { showSlide(slides.length - 1); }
+  });
+
+  function scaleDeck() {
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    deck.style.transform = 'scale(' + scale + ')';
+  }
+  window.addEventListener('resize', scaleDeck);
+  scaleDeck();
+</script>
+
+</body>
+</html>
