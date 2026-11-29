@@ -8,14 +8,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **homi** is a group project for ENTP 4332 (entp6314). It helps homeowners understand a repair quote before agreeing to the work. It checks price context, missing scope items, quote differences, deposit terms, and warranty language. Then it helps the homeowner request comparable bids and keep a reliable record of the job.
 
-The app has four sections, linked from the home page:
+The app has four sections, linked from the home page and the sidebar:
 
 - **Quote Checker** (`/quote-checker`): analyze a contractor's repair quote
 - **Job Files** (`/job-files`): keep the documents for each job together
 - **Warranty Vault** (`/warranty-vault`): store and review warranty terms
 - **Proof Log** (`/proof-log`): keep a reliable record of the work
 
-The home page, Quote Checker, Job Files and Warranty Vault are built and save to Supabase. Proof Log has database tables but no screen yet; its page is a placeholder.
+All four sections and the home page are built and save to Supabase. Job Files and Warranty Vault
+are part of **homi Premium** (Stripe, see below); Quote Checker and Proof Log are free.
 
 ## Stack
 
@@ -73,6 +74,31 @@ The home page, Quote Checker, Job Files and Warranty Vault are built and save to
     (sends signed-out visitors to `/login`). A blocked update/delete returns no error
     and zero rows, so storage functions use `.select()` and check the count.
 
+- Stripe (`stripe` npm package, server only) — homi Premium, $8/month or $80/year, through
+  Stripe Checkout. Needs `STRIPE_SECRET_KEY` in `.env.local` and in Vercel (use `sk_test_…`
+  keys outside production). `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` is set too but no code reads it
+  yet: Checkout is a redirect to a page Stripe hosts, so the browser never needs a key.
+  - One-time setup per Stripe account: `node scripts/setup-stripe.mjs` creates the "homi Premium"
+    product and its prices, which the app finds by lookup key (`homi_premium_monthly`,
+    `homi_premium_yearly`), so no price IDs go in env vars. Safe to run more than once. The
+    Customer Portal settings may need saving once in the Stripe dashboard.
+  - Stripe is the source of truth: Premium means the Stripe customer with your email has an
+    active or trialing subscription (`isPremium` in `src/lib/stripe.ts`). Nothing is stored in
+    Supabase and there are no webhooks.
+  - Routes in `src/app/api/stripe/`: `checkout` (start a subscription), `status` (is this visitor
+    Premium?), `portal` (Stripe's page to cancel, switch plan or update the card). All three are
+    public in `src/lib/supabase/proxy.ts`: you can pay before signing up, and Premium unlocks
+    when you sign in with the same email. After paying signed out, `status` keeps the email
+    Stripe confirmed in the `homi_paid_email` cookie, signed with the Stripe secret key so it
+    can't be forged.
+  - `/subscribe` (`src/components/SubscribeApp.tsx`) shows the Standard (free) and Premium plans.
+    `PremiumGate` (`src/components/PremiumGate.tsx`) wraps the Job Files and Warranty Vault pages:
+    free users can look around, but clicking or typing sends them to `/subscribe`. `usePremium`
+    (`src/lib/use-premium.ts`) only locks when it knows you're on the free plan, so a Stripe outage
+    never locks people out.
+  - The gate is in the page only. Data still goes straight from the browser to Supabase, so a free
+    user could reach Premium data by calling Supabase directly. Enforcing it would need a database
+    rule.
 - Vercel Web Analytics (`@vercel/analytics`) — `<Analytics />` from `@vercel/analytics/next`
   is the last child of `<body>` in `src/app/layout.tsx`. It counts page views on the deployed
   site only (nothing in local dev) and is viewed under the project's Analytics tab in Vercel
@@ -101,15 +127,40 @@ There is no test runner configured yet.
 - `src/app/` — App Router routes. `layout.tsx` is the root layout (fonts, metadata), `page.tsx` is the home page, and each section has its own folder (e.g. `src/app/quote-checker/page.tsx`).
 - `src/lib/sections.ts` — the single list of app sections (title, route, icon). The home page and placeholders read from it, so add or rename sections here.
 - `src/components/` — shared components (`SectionIcon`, `ComingSoon`, `AuthStatus`, `GeminiButton`) and each section's UI.
-- Jobs: `src/lib/job-types.ts`, `src/lib/job-storage.ts`, `src/lib/use-jobs.ts` (loads jobs and remembers the selected one, shared by Quote Checker and Job Files), and `src/components/JobBar.tsx` (the job picker, create/status/share/delete).
+- Jobs: `src/lib/job-types.ts`, `src/lib/job-storage.ts`, `src/lib/use-jobs.ts` (loads jobs and remembers the selected one, shared by Quote Checker, Job Files and Proof Log), and `src/components/JobBar.tsx` (the job picker, create/status/share/delete).
 - Job Files (`/job-files`): a neutral record of one repair job. `src/components/JobFilesApp.tsx` loads the job's record; one component per section in `src/components/job-files/`. The page has the alerts and four sections: job details + permit, contractor, **Money & payments** (`JobMoneySection`: the totals, then `JobQuoteSection` for the accepted quote, `JobPaymentsSection`, and change orders, all in one card), and files. `JobPaymentsSection` lists the payments made. Its "Scan a document" (`JobPaymentScan`) takes a photo or upload of a contract, receipt, invoice, payment schedule or change order, shrinks big photos in the browser (`src/lib/shrink-image.ts`), and sends it to `src/app/api/scan-payment` (same Claude/Gemini switch as the Quote Checker; shape and clean-up in `src/lib/payment-scan.ts`). It reads the contractor (name, phone, license), job details (address, work, permit), the original quoted total, deposit and warranty terms, every payment already made (amounts still due are left out) and every change order, and merges them into the **Edit all details** form (`src/lib/job-draft.ts` `mergeScan`: fills only empty fields, skips payments/change orders already listed). That form (`JobFullEditor`) puts the whole job on one page as unsaved changes; the bar at the bottom of Job Files has **Edit all details** / **Cancel** and **Save**. `saveDraft` writes only what changed: payments and change orders first, then the contractor (reused by name or added to the person's list), then the job row (a changed quoted total clears `accepted_quote_id`), then the scanned file. Storage: `contractor-storage.ts` (the homeowner's reusable contractor list; bring-your-own, never lead fees), `job-baseline.ts` (accepting a quote copies its total, deposit and warranty terms onto the job), `job-ledger-storage.ts` (payments, change orders), `job-file-storage.ts` (uploads to `homi-files` under `jobs/<id>/files/`). `src/lib/job-alerts.ts` computes the alerts in plain code, no AI: deposit over 30% of the quote, change orders raising the price, paid more than quote + change orders, no permit recorded once hired, no warranty, no contract once hired.
+- Proof Log (`/proof-log`): a dated record of the work on a job, with optional photos. `src/components/ProofLogApp.tsx` loads the selected job's entries; the form and list are in `src/components/proof-log/`. Storage: `src/lib/proof-log-types.ts` and `src/lib/proof-log-storage.ts` (rows in `proof_log_entries`, photos in `homi-files` under `jobs/<id>/proof-log/<entry id>/`, 10MB per photo; deleting an entry removes its photos first).
 - Quote Checker: `src/lib/quote-types.ts`, `src/lib/quote-storage.ts`, and `src/components/Quote*.tsx`.
 - Warranty Vault: `src/lib/warranty-types.ts` (the warranty shape, end-date and status rules — "ending soon" is within `ENDING_SOON_DAYS` = 60), `src/lib/warranty-storage.ts` (saves to the `warranties` table and the `homi-files` bucket), and `src/components/Warranty*.tsx`.
+- Sidebar: `src/components/AppShell.tsx` wraps every page from `src/app/layout.tsx`. It is a left
+  sidebar on wide screens and a menu button on phones, built from `src/lib/sections.ts`, and is
+  hidden on `/login` and `/auth`.
+- Job categories: `src/lib/categories.ts` lists the "What needs fixing?" cards on the home page
+  (HVAC, Pool, Roof, Plumbing, Electrical, Appliances, Other; photos in `public/photos/`, free
+  Pexels photos). `/jobs` shows every card, and `/jobs/[slug]` shows one category with links to
+  the four sections. `src/components/CategoryCard.tsx` draws a card.
 - `public/` — static assets served from `/`.
 
 ## Design
 
-Dark, warm, neutral palette defined as Tailwind colors in `src/app/globals.css`: `espresso` (page background), `bark` (surfaces), `walnut` (borders), `cocoa`, `caramel` (accent), `sand` (muted text), `beige` (main text). Use these tokens rather than raw hex values. Headings and the "homi" wordmark use the serif font (`font-serif`, Fraunces); body text uses `font-sans` (Geist).
+homi has an official design system — read [`DESIGN.md`](DESIGN.md) before implementing or
+modifying any UI. In short:
+
+- Treat `src/app/globals.css` as the single source of truth for actual color, typography, and
+  radius token values — `DESIGN.md` explains what they mean, globals.css has the real values.
+- Keep using Tailwind CSS v4 (`@theme inline` in globals.css); don't introduce another styling
+  framework or hardcode colors/font families in individual components.
+- Use the official named colors (Espresso, Dark Cocoa, Mocha, Champagne, Warm Cream, Taupe,
+  Soft Linen, Cedar, Sage, Terracotta Red, Antique Gold) or the semantic tokens built from them
+  (`bg-primary`, `text-muted-foreground`, `border-border`, `bg-destructive`, etc.) for new UI.
+  Some older components still use legacy utility names (`espresso`, `bark`, `walnut`, `cocoa`,
+  `caramel`, `sand`, `beige`); these still work but are documented as pending migration in
+  `DESIGN.md` — don't carry them into new UI.
+- Headings, the "homi" wordmark, and page titles use `font-heading` (DM Serif Display, also
+  aliased as `font-serif`); everything else uses `font-body` (Gabarito, also aliased as
+  `font-sans`, and the default body font).
+- Default border radius is `0.75rem` (`--radius`). Soft, rounded components are part of the brand.
+- homi is dark-mode only — don't add a light theme unless explicitly instructed.
 - Import alias `@/*` maps to `src/*`.
 
 ## Conventions
