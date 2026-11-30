@@ -1,3 +1,4 @@
+import { describePercent } from "@/lib/area-pricing";
 import type { ComparisonResult } from "@/lib/quote-types";
 
 export default function QuoteComparison({ result }: { result: ComparisonResult }) {
@@ -5,6 +6,12 @@ export default function QuoteComparison({ result }: { result: ComparisonResult }
     <div className="mt-8 rounded-2xl border border-caramel/40 bg-bark p-6">
       <h2 className="font-serif text-xl text-beige">Comparison</h2>
       <p className="mt-2 text-sm text-sand">{result.summary}</p>
+      {result.area && (
+        <p className="mt-2 text-xs text-sand">
+          Typical price ranges were adjusted for the {result.area.areaName} (ZIP {result.area.zip}), where
+          construction wages are {describePercent(result.area.percent)}.
+        </p>
+      )}
 
       {result.missingItems.length > 0 && (
         <section className="mt-5">

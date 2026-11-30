@@ -7,6 +7,8 @@ import {
   getGeminiClient,
   isGeminiSelected,
 } from "@/lib/gemini";
+import { lookupArea } from "@/lib/area-lookup";
+import { adjustUsd, describePercent, type AreaPricing } from "@/lib/area-pricing";
 import costReference from "@/lib/cost-reference.json";
 import type { ComparisonResult, ExtractedQuote } from "@/lib/quote-types";
 
@@ -64,8 +66,21 @@ const COMPARE_TOOL = {
   },
 };
 
+// The typical price ranges, moved up or down by how the area's construction wages compare.
+function referenceText(area: AreaPricing | null) {
+  const items = costReference.items.map((item) => ({
+    ...item,
+    lowUsd: adjustUsd(item.lowUsd, area?.percent ?? 0),
+    highUsd: adjustUsd(item.highUsd, area?.percent ?? 0),
+  }));
+  const where = area
+    ? `, already adjusted for the ${area.areaName}, where construction wages are ${describePercent(area.percent)}. Do not adjust them again`
+    : "";
+  return `Reference price ranges (for common repair items, not specific to these quotes${where}):\n${JSON.stringify(items, null, 2)}`;
+}
+
 export async function POST(request: Request) {
-  let body: { quotes?: ExtractedQuote[] };
+  let body: { quotes?: ExtractedQuote[]; zip?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -77,8 +92,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Need at least two quotes to compare." }, { status: 400 });
   }
 
+  // Only the ZIP is sent in; the percentage is worked out here.
+  const area = typeof body.zip === "string" ? lookupArea(body.zip) : null;
+
   if (isGeminiSelected()) {
-    return compareWithGemini(quotes);
+    return compareWithGemini(quotes, area);
   }
 
   let client;
@@ -109,7 +127,7 @@ export async function POST(request: Request) {
               text:
                 "Compare these contractor quotes for the same home repair job. Flag line items missing from one quote but present in others, and flag prices that look too high either compared to the other quotes here or compared to the reference price ranges below. Use record_comparison to report your findings.\n\n" +
                 `Quotes:\n${JSON.stringify(quotes, null, 2)}\n\n` +
-                `Reference price ranges (for common repair items, not specific to these quotes):\n${JSON.stringify(costReference.items, null, 2)}`,
+                referenceText(area),
             },
           ],
         },
@@ -122,7 +140,7 @@ export async function POST(request: Request) {
     }
 
     const result = toolUse.input as ComparisonResult;
-    return NextResponse.json(result);
+    return NextResponse.json({ ...result, area });
   } catch (error) {
     console.error("Claude could not compare quotes:", error);
     return NextResponse.json(
@@ -132,7 +150,7 @@ export async function POST(request: Request) {
   }
 }
 
-async function compareWithGemini(quotes: ExtractedQuote[]) {
+async function compareWithGemini(quotes: ExtractedQuote[], area: AreaPricing | null) {
   let client;
   try {
     client = getGeminiClient();
@@ -153,7 +171,7 @@ async function compareWithGemini(quotes: ExtractedQuote[]) {
           text:
             "Compare these contractor quotes for the same home repair job. Flag line items missing from one quote but present in others, and flag prices that look too high either compared to the other quotes here or compared to the reference price ranges below.\n\n" +
             `Quotes:\n${JSON.stringify(quotes, null, 2)}\n\n` +
-            `Reference price ranges (for common repair items, not specific to these quotes):\n${JSON.stringify(costReference.items, null, 2)}`,
+            referenceText(area),
         },
       ],
       COMPARE_TOOL.input_schema
@@ -162,7 +180,7 @@ async function compareWithGemini(quotes: ExtractedQuote[]) {
       return NextResponse.json({ error: "Could not compare those quotes." }, { status: 502 });
     }
 
-    return NextResponse.json(result);
+    return NextResponse.json({ ...result, area });
   } catch (error) {
     console.error(`Gemini could not compare quotes (${geminiLogReason(error)}):`, error);
     return NextResponse.json(

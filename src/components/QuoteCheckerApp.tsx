@@ -4,9 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import GeminiButton from "@/components/GeminiButton";
 import JobBar from "@/components/JobBar";
+import LocationPricing from "@/components/LocationPricing";
 import QuoteUploadForm from "@/components/QuoteUploadForm";
 import QuoteList from "@/components/QuoteList";
 import QuoteComparison from "@/components/QuoteComparison";
+import { zipFromAddress } from "@/lib/area-pricing";
+import { useAreaPricing } from "@/lib/use-area-pricing";
+import { updateJobDetails } from "@/lib/job-storage";
 import { canEditJob } from "@/lib/job-types";
 import { useJobs } from "@/lib/use-jobs";
 import { deleteQuote, loadQuotes, saveComparison, saveQuote } from "@/lib/quote-storage";
@@ -20,6 +24,7 @@ import {
 export default function QuoteCheckerApp() {
   const { jobs, job, jobsError, selectJob: selectJobId, refreshJobs } = useJobs();
   const jobId = job?.id ?? null;
+  const areaPricing = useAreaPricing(job ? zipFromAddress(job.address) : null);
   const [quotes, setQuotes] = useState<ExtractedQuote[]>([]);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -50,6 +55,12 @@ export default function QuoteCheckerApp() {
     setQuotes([]);
     setComparison(null);
     selectJobId(id);
+  }
+
+  async function handleSaveAddress(address: string) {
+    if (!job) return;
+    await updateJobDetails(job.id, { address });
+    await refreshJobs(job.id);
   }
 
   async function handleUpload(file: File) {
@@ -104,7 +115,7 @@ export default function QuoteCheckerApp() {
       const res = await fetch("/api/compare-quotes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quotes }),
+        body: JSON.stringify({ quotes, zip: job ? zipFromAddress(job.address) : null }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Could not compare those quotes.");
@@ -150,6 +161,12 @@ export default function QuoteCheckerApp() {
             <p className="text-sm text-sand">Create a job above to start adding quotes for it.</p>
           ) : (
             <>
+              <LocationPricing
+                key={job.id}
+                address={job.address}
+                {...areaPricing}
+                onSave={editable ? handleSaveAddress : undefined}
+              />
               {editable ? (
                 <QuoteUploadForm onUpload={handleUpload} uploading={uploading} error={uploadError} />
               ) : (
@@ -160,6 +177,7 @@ export default function QuoteCheckerApp() {
               {!editable && uploadError && <p className="mt-2 text-sm text-red-400">{uploadError}</p>}
               <QuoteList
                 quotes={visibleQuotes}
+                area={areaPricing.area}
                 onRemove={editable ? handleRemove : undefined}
                 onCompare={handleCompare}
                 comparing={comparing}
