@@ -248,7 +248,7 @@
 
 **Why they're asking:** Execution risk — ideas are cheap, teams that ship aren't.
 
-**Spoken answer (~25s):** "Between the four of us, we've already shipped 26 pull requests on a product that actually works end to end — Quote Checker, Job Files, Warranty Vault, Proof Log, real authentication, a live Stripe integration. That's not a mockup team walking in with slides. Our next milestones are real customer validation, a small pilot, willingness-to-pay testing, and retention testing, in that order."
+**Spoken answer (~25s):** "Between the four of us, we've already shipped 30 merged pull requests on a product that actually works end to end — Quote Checker, Job Files, Warranty Vault, Proof Log, real authentication, a live Stripe integration. That's not a mockup team walking in with slides. Our next milestones are real customer validation, a small pilot, willingness-to-pay testing, and retention testing, in that order."
 
 **Supporting evidence:** Appendix A6 (full PR history by author); Slide 8.
 
@@ -332,6 +332,6 @@ These are flagged ⚠️ above because the honest answer admits a real, current 
 3. Willingness-to-pay testing
 4. Retention testing
 
-**Team (26 PRs, verified via git/GitHub):** Shami Mallu (auth, Gemini, Job Files) · Annia Correa (Quote Checker, Proof Log, PRD) · Osandi V. Kahandawala (Warranty Vault, scanning) · Brightlyn Victor (Supabase, sidebar, Stripe).
+**Team (30 merged PRs, verified via GitHub):** Shami Mallu (Job Files, Gemini, account page, reminder emails) · Annia Correa (Quote Checker, Proof Log, PRD) · Osandi V. Kahandawala (Warranty Vault, warranty & document scanning) · Brightlyn Victor (Stripe Premium, sidebar, ZIP-code pricing).
 
 **If you get rattled:** it's fine to say "we haven't tested that yet, and here's exactly how we would" — that answer, said calmly, is stronger than oversellng a number you don't actually have.
