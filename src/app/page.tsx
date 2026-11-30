@@ -21,7 +21,7 @@ export default function Home() {
         </h1>
         <div className="mt-5 h-px w-16 bg-caramel/60" />
         <p className="mt-5 text-base text-sand sm:text-lg">
-          Your home, organized.
+          Leave the home-work to homi.
         </p>
 
         <nav

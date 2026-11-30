@@ -17,7 +17,7 @@ const dmSerifDisplay = DM_Serif_Display({
 
 export const metadata: Metadata = {
   title: "homi",
-  description: "Your home, organized.",
+  description: "Leave the home-work to homi.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
