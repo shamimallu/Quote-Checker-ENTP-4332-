@@ -1,5 +1,4 @@
 import Link from "next/link";
-import AuthStatus from "@/components/AuthStatus";
 import CategoryCard from "@/components/CategoryCard";
 import GeminiButton from "@/components/GeminiButton";
 import SectionIcon from "@/components/SectionIcon";
@@ -54,7 +53,6 @@ export default function Home() {
         </div>
       </section>
 
-      <AuthStatus />
       <GeminiButton />
     </main>
   );
