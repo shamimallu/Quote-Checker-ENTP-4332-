@@ -6,10 +6,10 @@ import { formatUsd } from "@/lib/format";
 import { acceptQuote, clearAcceptedQuote, quoteTotal } from "@/lib/job-baseline";
 import type { Job } from "@/lib/job-types";
 import type { ExtractedQuote } from "@/lib/quote-types";
-import { card, input, linkButton, pill, primaryPill, sectionTitle, useAction } from "./ui";
+import { input, linkButton, pill, primaryPill, useAction } from "./ui";
 
-// The accepted quote from the Quote Checker, whose total, deposit and warranty terms are
-// copied onto the job as its baseline.
+// Part of the Money & payments section: the accepted quote from the Quote Checker, whose
+// total, deposit and warranty terms are copied onto the job as its baseline.
 export default function JobQuoteSection({
   job,
   quotes,
@@ -52,8 +52,8 @@ export default function JobQuoteSection({
   const depositShare = deposit !== null && job.baselineTotal ? deposit / job.baselineTotal : null;
 
   return (
-    <section className={card}>
-      <h2 className={sectionTitle}>Accepted quote</h2>
+    <div className="mt-6 border-t border-walnut pt-4">
+      <h3 className="text-sm font-medium text-beige">Accepted quote</h3>
       <p className="mt-1 text-xs text-sand">
         The quote you agreed to becomes this job&apos;s baseline. Its numbers are copied here, so they stay even if the
         quote is deleted.
@@ -64,7 +64,9 @@ export default function JobQuoteSection({
           <p className="text-sm text-sand">
             {accepted
               ? `From ${label(accepted)}`
-              : "The accepted quote was deleted in the Quote Checker. Its numbers are kept here."}
+              : job.acceptedQuoteId === null
+                ? "Read from a scanned document."
+                : "The accepted quote was deleted in the Quote Checker. Its numbers are kept here."}
           </p>
           <dl className="mt-3 grid gap-4 sm:grid-cols-3">
             <div>
@@ -97,18 +99,20 @@ export default function JobQuoteSection({
         </p>
       )}
 
-      {editable && quotes.length > 0 && !picking && (
+      {editable && (quotes.length > 0 || hasBaseline) && !picking && (
         <div className="mt-4 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              setChoice(job.acceptedQuoteId ?? quotes[0].id);
-              setPicking(true);
-            }}
-            className={hasBaseline ? pill : primaryPill}
-          >
-            {hasBaseline ? "Change accepted quote" : "Accept a quote"}
-          </button>
+          {quotes.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setChoice(job.acceptedQuoteId ?? quotes[0].id);
+                setPicking(true);
+              }}
+              className={hasBaseline ? pill : primaryPill}
+            >
+              {hasBaseline ? "Change accepted quote" : "Accept a quote"}
+            </button>
+          )}
           {hasBaseline && (
             <button type="button" disabled={busy} onClick={remove} className={linkButton}>
               Remove accepted quote
@@ -141,6 +145,6 @@ export default function JobQuoteSection({
       )}
 
       {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
-    </section>
+    </div>
   );
 }
