@@ -102,6 +102,30 @@ are part of **homi Premium** (Stripe, see below); Quote Checker and Proof Log ar
   - The gate is in the page only. Data still goes straight from the browser to Supabase, so a free
     user could reach Premium data by calling Supabase directly. Enforcing it would need a database
     rule.
+- Warranty reminder emails — once a day, Vercel Cron (`vercel.json`, 14:00 UTC, about 8–9am
+  Central; Hobby plan crons run once a day and may fire any time within that hour) calls
+  `src/app/api/cron/warranty-reminders`. It emails each person one message listing warranties
+  whose `expires_on` falls inside their reminder window (7–90 days, default 30, on by default;
+  warranties with no length are skipped), then records them in `notification_log` so each
+  warranty is reminded about once per end date. Logic and the email itself:
+  `src/lib/warranty-reminders.ts`; dates use Central time (`src/lib/notification-types.ts`).
+  Needs, in `.env.local` and Vercel:
+  - `SUPABASE_SECRET_KEY` — Supabase's secret key (`sb_secret_…`). It skips row level security,
+    so it's used only in `src/lib/supabase/admin.ts`, only from these server routes. Never
+    `NEXT_PUBLIC_`.
+  - `RESEND_API_KEY` — from resend.com. Email is sent with a plain `fetch` to Resend's API
+    (`src/lib/email.ts`), no package. Optional `EMAIL_FROM`; until a domain is verified in
+    Resend it must stay `homi <onboarding@resend.dev>`, which only delivers to the Resend
+    account owner's own email.
+  - `CRON_SECRET` — any long random string. Vercel sends it as `Authorization: Bearer …`; the
+    route refuses anything else (it's public in the proxy). Run it locally with
+    `curl -H "Authorization: Bearer $CRON_SECRET" localhost:3000/api/cron/warranty-reminders`.
+  - Optional `APP_URL` for links in emails (defaults to Vercel's production domain, else
+    localhost).
+  The account page's **Notifications** tab saves `notification_settings` and has "Send me a test
+  email" (`/api/notifications/test`, not logged). Every email has "Stop these emails" →
+  `/unsubscribe?token=…` (a button, so link checkers can't unsubscribe anyone) and one-click
+  `List-Unsubscribe` headers → `/api/notifications/unsubscribe` (POST). Both are public.
 - Vercel Web Analytics (`@vercel/analytics`) — `<Analytics />` from `@vercel/analytics/next`
   is the last child of `<body>` in `src/app/layout.tsx`. It counts page views on the deployed
   site only (nothing in local dev) and is viewed under the project's Analytics tab in Vercel
@@ -143,7 +167,7 @@ There is no test runner configured yet.
 - Account: `AccountMenu.tsx` shows "Hello, <first name>" and a round initial, or "Sign in"; its
   menu has Manage account, Plans and Sign out. `src/lib/use-account.ts` loads the greeting and
   `notifyAccountChanged()` refreshes it after a save. `/account` (`src/components/AccountApp.tsx`)
-  shows one tab at a time (`/account#password` opens that tab): personal details (`account_details`), email (Supabase emails a confirmation link; the change
+  shows one tab at a time (`/account#password` opens that tab): personal details, notifications (`account_details`), email (Supabase emails a confirmation link; the change
   lands back on `/auth/callback?next=/account`), password (checks the current one first; people
   who only use Google can set one), the plan and member-since. Storage and rules:
   `src/lib/account-storage.ts`, `src/lib/account-types.ts`. The first name falls back to the

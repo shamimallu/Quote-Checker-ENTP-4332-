@@ -12,6 +12,12 @@ import {
   type Account,
   type AccountDetails,
 } from "@/lib/account-types";
+import {
+  loadNotificationSettings,
+  saveNotificationSettings,
+  sendTestEmail,
+} from "@/lib/notification-storage";
+import { DEFAULT_SETTINGS, WARRANTY_DAY_CHOICES, type NotificationSettings } from "@/lib/notification-types";
 import { notifyAccountChanged } from "@/lib/use-account";
 import { usePlanStatus } from "@/lib/use-premium";
 
@@ -41,6 +47,7 @@ const TABS = [
   { id: "details", label: "Personal details", hint: "Name, phone, address" },
   { id: "email", label: "Email", hint: "How you sign in" },
   { id: "password", label: "Password", hint: "Change or set it" },
+  { id: "notifications", label: "Notifications", hint: "Warranty reminder emails" },
   { id: "plan", label: "Plan", hint: "Standard or Premium" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
@@ -157,6 +164,9 @@ export default function AccountApp() {
             </TabPanel>
             <TabPanel id="password" active={tab}>
               <PasswordSection hasPassword={account.hasPassword} />
+            </TabPanel>
+            <TabPanel id="notifications" active={tab}>
+              <NotificationsSection email={account.email} />
             </TabPanel>
             <TabPanel id="plan" active={tab}>
               <PlanSection />
@@ -498,6 +508,141 @@ function PlanSection() {
         >
           {status === "premium" ? "Manage billing" : "See plans"}
         </Link>
+      </div>
+    </section>
+  );
+}
+
+function NotificationsSection({ email }: { email: string }) {
+  const [saved, setSaved] = useState<NotificationSettings | null>(null);
+  const [form, setForm] = useState<NotificationSettings>(DEFAULT_SETTINGS);
+  const [loadError, setLoadError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<Result>(null);
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<Result>(null);
+
+  useEffect(() => {
+    loadNotificationSettings()
+      .then((settings) => {
+        setSaved(settings);
+        setForm(settings);
+      })
+      .catch(() => setLoadError(true));
+  }, []);
+
+  const changed =
+    saved !== null &&
+    (form.warrantyEmails !== saved.warrantyEmails || form.warrantyDays !== saved.warrantyDays);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await saveNotificationSettings(form);
+      setSaved(form);
+      setResult({ ok: true, message: "Saved." });
+    } catch (error) {
+      setResult({ ok: false, message: errorText(error) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleTest() {
+    setTesting(true);
+    setTestResult(null);
+    try {
+      const { sentTo, count } = await sendTestEmail();
+      setTestResult({
+        ok: true,
+        message:
+          count > 0
+            ? `Sent to ${sentTo}. It lists your warranties that end soonest.`
+            : `Sent to ${sentTo}. You have no warranties ending yet, so it shows an example.`,
+      });
+    } catch (error) {
+      setTestResult({ ok: false, message: errorText(error) });
+    } finally {
+      setTesting(false);
+    }
+  }
+
+  return (
+    <section aria-labelledby="notifications-heading" className={card}>
+      <h2 id="notifications-heading" className="font-heading text-xl text-foreground">
+        Notifications
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        We&apos;ll email <span className="text-foreground">{email}</span> before a warranty in your
+        Warranty Vault ends, so there&apos;s time to file a claim. You get one reminder per warranty,
+        in the morning (Central time).
+      </p>
+
+      {loadError && (
+        <p className="mt-3 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-foreground">
+          Your notification settings can&apos;t be loaded right now. Try again later.
+        </p>
+      )}
+
+      <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4">
+        <label className="flex items-start gap-3 text-sm text-foreground">
+          <input
+            type="checkbox"
+            checked={form.warrantyEmails}
+            disabled={saved === null}
+            onChange={(e) => {
+              setForm({ ...form, warrantyEmails: e.target.checked });
+              setResult(null);
+            }}
+            className="mt-0.5 h-4 w-4 accent-primary"
+          />
+          <span>
+            Email me before a warranty ends
+            <span className="block text-muted-foreground">You can also stop them from any reminder email.</span>
+          </span>
+        </label>
+
+        <label className={label}>
+          How early
+          <select
+            value={form.warrantyDays}
+            disabled={saved === null || !form.warrantyEmails}
+            onChange={(e) => {
+              setForm({ ...form, warrantyDays: Number(e.target.value) });
+              setResult(null);
+            }}
+            className={`${input} sm:w-64 disabled:opacity-50`}
+          >
+            {WARRANTY_DAY_CHOICES.map((days) => (
+              <option key={days} value={days}>
+                {days} days before it ends
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="flex flex-wrap items-center gap-4">
+          <button type="submit" disabled={busy || !changed} className={primaryButton}>
+            {busy ? "Saving…" : "Save"}
+          </button>
+          <ResultLine result={result} />
+        </div>
+      </form>
+
+      <div className="mt-6 border-t border-border pt-5">
+        <p className="text-sm text-muted-foreground">See what a reminder looks like.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={handleTest}
+            disabled={testing}
+            className="rounded-full border border-border px-4 py-1.5 text-sm text-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
+          >
+            {testing ? "Sending…" : "Send me a test email"}
+          </button>
+          <ResultLine result={testResult} />
+        </div>
       </div>
     </section>
   );

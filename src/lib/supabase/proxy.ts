@@ -4,7 +4,19 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 // Pages anyone can open without signing in.
-const PUBLIC_PATHS = ["/", "/login", "/auth", "/subscribe", "/api/stripe/checkout", "/api/stripe/status", "/api/stripe/portal"];
+// /api/cron checks CRON_SECRET itself; unsubscribing works from an email without signing in.
+const PUBLIC_PATHS = [
+  "/",
+  "/login",
+  "/auth",
+  "/subscribe",
+  "/unsubscribe",
+  "/api/stripe/checkout",
+  "/api/stripe/status",
+  "/api/stripe/portal",
+  "/api/cron",
+  "/api/notifications/unsubscribe",
+];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || (p !== "/" && pathname.startsWith(`${p}/`)));
