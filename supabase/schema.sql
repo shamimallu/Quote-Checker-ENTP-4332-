@@ -767,3 +767,55 @@ create trigger on_auth_user_email_changed
   for each row
   when (old.email is distinct from new.email)
   execute function public.handle_user_email_change();
+
+-- =====================================================================
+-- 9. Email reminders: a daily job (src/app/api/cron/warranty-reminders) emails people
+-- before a warranty ends. It runs on the server with the secret key, which skips row
+-- level security, so it can read every person's warranties.
+-- =====================================================================
+
+-- notification_settings: each person's choices. No row yet means the defaults (on, 30 days).
+create table if not exists public.notification_settings (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  warranty_emails boolean not null default true,
+  warranty_days integer not null default 30 check (warranty_days in (7, 14, 30, 60, 90)),
+  -- Goes in the unsubscribe link, so turning emails off doesn't need a sign-in.
+  unsubscribe_token uuid not null unique default gen_random_uuid(),
+  updated_at timestamptz not null default now()
+);
+
+grant select, insert, update on public.notification_settings to authenticated;
+revoke all on public.notification_settings from anon;
+alter table public.notification_settings enable row level security;
+
+drop policy if exists "notification_settings: read own" on public.notification_settings;
+create policy "notification_settings: read own" on public.notification_settings
+  for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "notification_settings: add own" on public.notification_settings;
+create policy "notification_settings: add own" on public.notification_settings
+  for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists "notification_settings: edit own" on public.notification_settings;
+create policy "notification_settings: edit own" on public.notification_settings
+  for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- notification_log: every reminder sent, so nobody gets the same one twice. If a warranty's
+-- end date changes, that's a new end date and it can be reminded about again.
+-- Only the server touches it (no grants, no policies).
+create table if not exists public.notification_log (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  kind text not null check (kind in ('warranty_ending')),
+  warranty_id uuid not null references public.warranties (id) on delete cascade,
+  expires_on date not null,
+  sent_at timestamptz not null default now(),
+  unique (user_id, kind, warranty_id, expires_on)
+);
+
+revoke all on public.notification_log from anon, authenticated;
+alter table public.notification_log enable row level security;
+
+-- The daily job signs in with the secret key as `service_role`. Like `authenticated`, it gets
+-- no table access unless granted, so grant just what the job reads and writes.
+grant select on public.warranties, public.profiles, public.account_details to service_role;
+grant select, insert, update on public.notification_settings, public.notification_log to service_role;
