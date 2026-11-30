@@ -1,6 +1,6 @@
 # homi — Rehearsal Script (Step 7)
 
-Word-for-word speaking script, demo walkthrough, Q&A assignments, and rehearsal guide for the 7:30 pitch (8-minute slot, 30-second buffer). Built from `pitch/deck.html`, `pitch/homi-pitch-deck.pptx`, `pitch/pitch-plan.md`, `pitch/market-size.md`, `pitch/investor-critique.md`, `pitch/investor-qa.md`, the Discovery Report, `CLAUDE.md`, `DESIGN.md`, and `prd.md` (docs-prd branch, PR #25, still unmerged). The deck itself is unchanged — this is delivery material only.
+Word-for-word speaking script, demo walkthrough, Q&A assignments, and rehearsal guide for the 7:30 pitch (8-minute slot, 30-second buffer). Built from `pitch/deck.html`, `pitch/homi-pitch-deck.pptx`, `pitch/pitch-plan.md`, `pitch/market-size.md`, `pitch/investor-critique.md`, `pitch/investor-qa.md`, the Discovery Report, `CLAUDE.md`, `DESIGN.md`, and `prd.md` (merged, PR #25). **Synced 2026-11-30** with the deck update for PRs #23–#33: document and warranty scanning, ZIP-code pricing, warranty reminder emails, the new tagline "Leave the home-work to homi.", and Slide 8 now "Team + Ask." Word counts were kept within a few words of the approved versions, so the 7:30 timing holds.
 
 ---
 
@@ -11,7 +11,7 @@ Word-for-word speaking script, demo walkthrough, Q&A assignments, and rehearsal 
 | **Annia** | 1 — Purpose + Problem · 2 — Solution | 1:45 (0:60 + 0:45) |
 | **Osandi** | 3 — Why Now · 4 — Market Size | 1:45 (0:45 + 0:60) |
 | **Shami** | 5 — Competition · 6 — Product Demo | 2:30 (0:60 + 1:30) |
-| **Brightlyn** | 7 — Business Model · 8 — Team + Closing | 1:30 (0:45 + 0:45) |
+| **Brightlyn** | 7 — Business Model · 8 — Team + Ask | 1:30 (0:45 + 0:45) |
 | **Total** | | **7:30**, 30s buffer inside the 8:00 slot |
 
 ---
@@ -33,22 +33,24 @@ Read these out loud at a natural, conversational pace (~130 words/minute). Bold 
 
 ### ANNIA — Slide 2, Solution (0:45) — ~90 words + ~9-word handoff
 
-> Here's how that works, in three stages. **Before** you sign, Quote Checker compares your quotes side by side — missing items, prices worth checking, deposit and warranty terms, in plain English. **During** the job, Job Files flags what people miss — too big a deposit, no permit, no warranty on file. **After** it's done, Warranty Vault keeps that warranty on record for as long as you own the house.
+> Here's how it works, in three stages. **Before** you sign, Quote Checker compares your quotes — missing items, deposit and warranty terms, and whether each price is high, fair or low for your ZIP code. **During** the job, snap the contract and Job Files fills itself in, then flags what people miss, like too big a deposit. **After**, scan the warranty into Warranty Vault, and homi emails you before it runs out.
 >
-> Proof Log keeps a dated photo record of the work, and Ask Gemini's there for a quick second opinion. One job, one file — not three apps.
+> Proof Log keeps a dated photo record, and Ask Gemini gives a quick second opinion. One job, one file.
+
+*If asked about the emails:* "They're built and we've sent a real one. Before every user gets them, we still need to verify our sending domain." Say it plainly. Don't imply they're already reaching everyone.
 
 **Handoff cue:** "I'll hand it to Osandi for why now's the moment."
 **Slide advance:** advance to Slide 3 as Osandi starts talking.
 
 ---
 
-### OSANDI — Slide 3, Why Now (0:45) — ~85 words
+### OSANDI — Slide 3, Why Now (0:45) — ~87 words
 
 > Two things are true right now. The median American home just turned **42 years old** — the oldest it's ever been. Older houses mean more repairs, more quotes, more decisions to get right.
 >
 > At the same time, contractors are getting harder to find — NAHB's own labor-shortage index climbed to **47% this September**, up from 42% back in April of last year. Fewer contractors means pricier, more rushed bids for homeowners to weigh.
 >
-> And reading a messy contractor PDF with AI and pulling out structured line items — that's something homi can already do today.
+> And AI can now read a contractor's quote, a contract, even a phone photo of a warranty — and homi already does that today.
 
 **Handoff cue:** no handoff needed — same speaker continues.
 **Slide advance:** click to Slide 4.
@@ -95,15 +97,17 @@ See **Section 3** below for the full action-by-action script.
 **Handoff cue:** no handoff needed — same speaker continues.
 **Slide advance:** click to Slide 8.
 
-### BRIGHTLYN — Slide 8, Team + Closing (0:45) — ~70 words, delivered slower (see note below)
+### BRIGHTLYN — Slide 8, Team + Ask (0:45) — ~89 words, closing delivered slower (see note below)
 
-> Here's what the four of us have actually built together: 26 pull requests across Quote Checker, Job Files, Warranty Vault, Proof Log, real authentication, and a live Stripe integration.
+> Here's what the four of us have built: 30 merged pull requests across Quote Checker, Job Files, Warranty Vault, Proof Log, document scanning, ZIP-code pricing, and a live Stripe integration.
 >
 > What we're validating next isn't whether we can build it — it's the business side: real conversations with homeowners, a small pilot, testing whether people actually pay, and testing whether they stick around.
 >
-> homi. **Your home, organized.** More confidence. Less uncertainty. Every step of the way.
+> Our ask tonight: introduce us to homeowners we can interview, and to inspectors or agents for a referral pilot.
+>
+> **Leave the home-work to homi.** More confidence. Less uncertainty. Every step of the way.
 
-*Pacing note: this script runs lighter than a strict 130-wpm fill of 45 seconds on purpose — the four short closing phrases should be said slowly, one at a time, not rushed. Don't pad the body text to fill the clock; let the silence around the tagline do some of the work.*
+*Pacing note: still a little under a strict 130-wpm fill of 45 seconds. Say the ask clearly, then the four closing phrases slowly, one at a time. Let the pause after "Leave the home-work to homi." land; it's the line people should remember.*
 
 **Slide advance:** stay on Slide 8 for Q&A — do not advance further.
 
@@ -113,12 +117,12 @@ See **Section 3** below for the full action-by-action script.
 |---|---|---|---|
 | 1 — Purpose + Problem | 0:60 | ~125 | 125 wpm |
 | 2 — Solution | 0:45 | ~99 | 132 wpm |
-| 3 — Why Now | 0:45 | ~85 | 113 wpm (room to breathe) |
+| 3 — Why Now | 0:45 | ~87 | 116 wpm (room to breathe) |
 | 4 — Market Size | 1:00 | ~134 | 134 wpm |
 | 5 — Competition | 1:00 | ~124 | 124 wpm |
 | 6 — Product Demo | 1:30 | ~170 (spread around 4–5 clicks) | ~113 wpm, plus click/point pauses |
 | 7 — Business Model | 0:45 | ~100 | 133 wpm |
-| 8 — Team + Closing | 0:45 | ~70 | 93 wpm — deliberately slower for the closing tagline |
+| 8 — Team + Ask | 0:45 | ~89 | 119 wpm — closing phrases still said slowly |
 
 Nothing here requires rushing. Slides 4 and 7 are the tightest — rehearse those two out loud with a stopwatch specifically, since they're closest to the edge of a natural pace.
 
@@ -130,7 +134,7 @@ Nothing here requires rushing. Slides 4 and 7 are the tightest — rehearse thos
 
 **Preparation required before walking on stage** (do this the morning of, not live):
 1. Sign in to a demo account that already exists — do not sign up live.
-2. Have one job already created for "Water Heater Replacement," with both quote files already uploaded and the Quote Checker comparison already run and saved (`SavedComparison` — this means the page loads instantly with no live AI call).
+2. Have one job already created for "Water Heater Replacement," with both quote files already uploaded and the Quote Checker comparison already run and saved (`SavedComparison` — this means the page loads instantly with no live AI call). **Enter a ZIP code in Quote Checker's "Prices in your area" box before running the comparison.** homi adds it to the end of the job's address, and without it the High / Fair / Low price tags shown on Slide 6 won't appear.
 3. Mark that job "Hired" with the Reliable Plumbing Co. quote accepted (50% deposit on a $1,875 quote = $937.50, which is over the 30% threshold — this is what makes the Job Files alert fire automatically, with no manual setup of the alert itself).
 4. Add one Proof Log entry ahead of time (a dated note/photo) so there's something to point at, not something to create from a blank state live.
 5. Add one Warranty Vault entry for this job with a start date that currently computes to "Ending soon" (an amber badge is a more interesting thing to show than a plain "Active" one).
@@ -186,6 +190,8 @@ Primary presenter answers first; backup jumps in if the primary is unsure or the
 **Annia** — Slides 1–2, plus Q1/2/3/14/19
 - 53% over budget, 46% delayed (Clever Real Estate, 2024, verified).
 - Evaluate → Manage → Protect = Quote Checker → Job Files → Warranty Vault, plus Proof Log + Ask Gemini.
+- What's new: ZIP-code price check (government wage data, BLS May 2025, plain math, no AI; High/Fair/Low against 20 common repairs), scanning a contract/receipt into Job Files, scanning a warranty into Warranty Vault (nothing saves until the homeowner checks it), and warranty reminder emails.
+- Reminder emails are built and a real test email was sent, but reaching every user needs a verified sending domain. Don't say they're reaching everyone yet.
 - Zero real customer interviews exist — only six synthetic, AI-generated personas, clearly disclosed as such. Say this plainly if asked, don't downplay it.
 - Retention is an open question — our own synthetic personas raised it unprompted. It's a hypothesis to test, not solved.
 
@@ -193,7 +199,8 @@ Primary presenter answers first; backup jumps in if the primary is unsure or the
 - 42 years median home age (NAHB/Census ACS); 47% NAHB labor-shortage index, Sept 2026, vs. 42% in Apr 2025 (not "a year earlier" — the gap is ~17 months).
 - TAM 86.99M households (verified, Census Q2 2026) → SAM 14.8M (our own estimate, not external data).
 - The 150-customers / $12,000–$14,400 calculation: 20 partnerships × 150 referrals/yr × 5% conversion — every number here is a placeholder, not a signed deal.
-- AI extraction accuracy has never been independently measured — don't claim a number you don't have.
+- AI extraction accuracy has never been independently measured — don't claim a number you don't have. (There's a small warranty-reading test script with 3 sample documents, but no accuracy figure to quote.)
+- homi's AI now reads quotes, contracts/receipts and warranties (four routes), always with the homeowner checking the result before it saves.
 
 **Shami** — Slide 5, the demo, plus Q4/10/11/12/15
 - Three positioning pillars: homeowner-first, connected repair lifecycle, independent by design.
@@ -201,13 +208,16 @@ Primary presenter answers first; backup jumps in if the primary is unsure or the
 - Moat (switching costs, data advantage, trust from independence) is an explicit hypothesis with named tests, none run yet.
 - Security: Supabase row-level security scopes every table to its owner. Premium access is enforced at the page level today, not the database level — a known, documented gap, not a secret.
 - Demo: water heater, Reliable Plumbing ($1,875) vs. Dallas Home Services ($1,700), missing permit, deposit-over-30% alert.
+- New competitor-table row, "Keeps warranty records": HomeZada gets a ✓ too. Say so if asked. homi is the only one reviewed with a ✓ on every row.
 
 **Brightlyn** — Slides 7–8, plus Q5/16/17/18/20
 - $8/month or $80/year, live today via Stripe. Annual saves $16.
-- Free: Quote Checker, Proof Log. Premium: Job Files, Warranty Vault.
+- Free: Quote Checker (incl. ZIP-code price check), Proof Log. Premium: Job Files (document scan + alerts), Warranty Vault (scan + reminder emails).
+- Known mismatch: the in-app Plans page lists Proof Log under Premium, but the app keeps it free. If asked: "Proof Log is free today; we still need to make the Plans page match."
 - LTV $180–$216 ÷ $45 CAC assumption = 4:1–4.8:1 — a projection, zero paying customers today.
 - Known real costs: Stripe ~2.9%+$0.30/txn; Gemini free today, Ask Gemini's cost at scale is entirely unmodeled; Supabase ~$25+/mo is a fixed cost that dominates margin at near-zero customer count.
-- Team: 26 PRs across 4 people, verified via GitHub — not claimed, checkable.
+- Team: 30 merged PRs across 4 people (Shami 17, Brightlyn 5, Annia 4, Osandi 4), verified via GitHub — not claimed, checkable.
+- The ask is non-financial: introductions to homeowners for interviews, and to inspectors or agents for a referral pilot. No funding request.
 
 ---
 
@@ -224,7 +234,7 @@ Primary presenter answers first; backup jumps in if the primary is unsure or the
 | 5 | Competition | Shami | 1:00 | 4:30 |
 | 6 | Product Demo | Shami | 1:30 | 6:00 |
 | 7 | Business Model | Brightlyn | 0:45 | 6:45 |
-| 8 | Team + Closing | Brightlyn | 0:45 | 7:30 |
+| 8 | Team + Ask | Brightlyn | 0:45 | 7:30 |
 | | | | **Buffer** | **0:30 → 8:00** |
 
 ### Speaker handoff cues (say the name, hand off, advance together)
@@ -252,7 +262,8 @@ Primary presenter answers first; backup jumps in if the primary is unsure or the
 ### Pre-presentation technical checklist
 
 - [ ] Demo account signed in and tested that morning (not from memory — use a password manager).
-- [ ] Water heater job pre-seeded: both quotes uploaded, comparison already run and saved, job marked "Hired" with a deposit that triggers the 30%+ alert.
+- [ ] Water heater job pre-seeded: ZIP code entered, both quotes uploaded, comparison already run and saved (High / Fair / Low tags visible), job marked "Hired" with a deposit that triggers the 30%+ alert.
+- [ ] Decide which deck to present. If PowerPoint, install DM Serif Display and Gabarito on that laptop first (body text falls back to a default font without them), or present `deck.html`, which loads the fonts itself.
 - [ ] One Proof Log entry already added.
 - [ ] One Warranty Vault entry already added, timed to show "Ending soon."
 - [ ] Backup demo recording ready to play. **`GAP:` not yet recorded — must be filmed before this checklist can be fully checked off.**

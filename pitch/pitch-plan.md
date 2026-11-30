@@ -1,299 +1,190 @@
 # homi — Investor Pitch Plan (7:30 content, 8-minute slot)
 
-**ENTP 4332 — Session 11 deck sprint, Step 3.** Status: **DRAFT, for approval.** No slides have been built, no application files were changed, nothing has been committed or pushed. This revision tightens the narrative, replaces every market-sizing and unit-economics figure with a verified or clearly-labeled-as-unverified version, and cuts planned speaking time to 7:30 with an explicit 30-second buffer inside the 8-minute slot.
+**Status: updated 2026-11-30 to match the current app** (`main` at `46de97e`, every PR through #33). `pitch/deck.html` and `pitch/homi-pitch-deck.pptx` match this plan slide for slide. The speaking script (`pitch/rehearsal-script.md`) was **not** rewritten. The lines in it that are now out of date are listed at the end of this file.
+
+Slide order (unchanged): **1 Problem · 2 Solution · 3 Why Now · 4 Market Size · 5 Competition · 6 Product Demo · 7 Business Model · 8 Team + Ask**, then the appendix (A1–A8).
+
+---
+
+## What changed in homi since the original deck
+
+The deck was first built when `main` stopped at PR #21. Nine PRs have merged since. Every one was checked against its PR description and the code on `main`.
+
+| PR | What shipped | Value to a homeowner | Where it shows up in the deck |
+|---|---|---|---|
+| #23 | **Warranty Vault scanning.** Take a photo or upload a PDF; AI reads it; every field stays editable before saving. "Type it in myself" also works. Webcam window on laptops. | No retyping warranty paperwork | Slide 2, Slide 3, Slide 7, A5 |
+| #24 | **Job Files document scanning.** Photo or PDF of a contract, receipt, invoice or change order fills in the contractor, job details, quoted total, deposit, warranty terms, payments and change orders. Nothing saves until the homeowner reviews it in **Edit all details**. | The job record builds itself from the paperwork they already have | Slide 2, Slide 3, Slide 7, A5 |
+| #29 | **ZIP-code pricing in Quote Checker.** Enter a ZIP; homi compares construction-trade wages there with the U.S. average (BLS, May 2025; ZIP areas from Census) and tags each quote line **High, Fair or Low** against 20 common repairs. Plain code, no AI. | "Is this price fair *here*?" instead of a national average | Slide 2, Slide 6, Slide 7, A5 |
+| #33 | **Warranty reminder emails.** A daily job emails each person about warranties ending inside their window (7, 14, 30, 60 or 90 days; default 30), once per end date, with one-click unsubscribe. | They don't miss a warranty before it runs out | Slide 2, Slide 7, A5 |
+| #32 | **Manage account page** + "Hello, name" greeting: personal details, notification settings, email, password, plan. | Reminder settings live here | A5 (supporting only; not a headline feature) |
+| #31 | **New catchphrase:** "Leave the home-work to homi." replaces "Your home, organized." in the app. | — | Slide 8 closing line |
+| #28 | Collapsible sidebar | — | Not on slides (minor UI) |
+| #30 | Next.js 16.4.6 security upgrade | — | A5 stack |
+| #25 | PRD merged into `main` | — | Removed from the gap list |
+
+**Not presented as finished:** warranty reminder emails are built, and a real test email was delivered. But until the team verifies an email domain in Resend, they only reach the account that owns the Resend login (PR #33). Every slide that mentions reminders says so in the footer or notes. Three remote branches (`stripe-premium`, `warranty-upload`, `revert-5-add-supabase-auth-database`) are old, closed work and are **not** in the deck.
+
+---
 
 ## Sources used
 
-- Discovery Report — `pitch/Discovery Report- Homi.pdf`
-- `pitch/market-size.md` — this session's from-scratch verification of every household count, price, and percentage in the market-sizing math (Census/FRED, Pew Research, Clever Real Estate, Angi, Thumbtack, HomeZada, NAHB — see that file for full source/date/methodology detail)
-- `prd.md` on branch `docs-prd` (open [PR #25](https://github.com/shamimallu/Quote-Checker-ENTP-4332-/pull/25), **not yet merged to main**)
-- `CLAUDE.md`, `DESIGN.md`, `src/app/globals.css` (brand tokens, stack, live Stripe pricing, Gemini limits)
-- `src/lib/sections.ts`, `src/lib/job-alerts.ts`, `src/lib/quote-types.ts`, `src/lib/warranty-types.ts`, `src/app/page.tsx`
-- Published, dated pricing pages checked this session for unit-economics inputs: Google's Gemini API pricing (ai.google.dev), Supabase pricing (supabase.com/pricing), Stripe pricing (stripe.com/pricing), Anthropic's Claude API pricing (platform.claude.com) — see Slide 7 for what was and wasn't confirmed
-- `git shortlog -sne --all` and `gh pr list --state all` (team contributions)
+- `prd.md` (now merged), `CLAUDE.md`, `DESIGN.md`, `src/app/globals.css`
+- PR descriptions #23–#33 (`gh pr view`), and the full PR list (`gh pr list --state all`: 33 PRs, 30 merged)
+- Code checked directly: `src/components/SubscribeApp.tsx` (plan copy), `src/app/job-files/page.tsx` and `src/app/warranty-vault/page.tsx` (which pages are Premium-gated), `src/lib/cost-reference.json` (20 reference repairs), `src/lib/area-costs.json` (BLS May 2025 data), `src/lib/notification-types.ts` (reminder windows), `src/app/api/extract-warranty` and `src/app/api/scan-payment` (both use the same Claude/Gemini switch), `vercel.json` (daily cron), `src/app/page.tsx` (tagline)
+- Unchanged from the earlier plan: Discovery Report, `pitch/market-size.md` (all market-sizing verification), `pitch/investor-critique.md`, `pitch/investor-qa.md`
+- `research/` and `strategy/` folders: **GAP: neither exists in the repo.** Nothing to read there.
 
 ---
 
-## The narrative — homi as a homeowner-first repair management platform
+## The narrative — homi as a connected repair-management platform
 
-**Positioning statement (carries through every slide):** homi is a homeowner-first repair management platform that helps homeowners **evaluate, manage, and protect** their repair investments — before they sign, while the work is underway, and after it's done.
+**Positioning (every slide):** homi helps homeowners **evaluate, manage and protect** a repair job: before they sign, while the work is underway, and after it's done.
 
-**One paragraph, all 8 slides:** Homeowners sign repair quotes without the information a contractor has, and the best-verified data available says it costs them — over half who hire a contractor go over budget (Slide 1). homi exists for the three moments that decision actually touches: *evaluate* a quote before signing, *manage* the job while it's underway, *protect* what's owed for as long as the house is owned (Slide 2). That's newly possible now because the housing stock itself is aging and AI can finally read a messy quote PDF reliably (Slide 3). Sized bottom-up from real, Census-verified household counts at homi's actual live price, the opportunity is large even before any unproven growth assumptions (Slide 4). Today, no single reviewed competitor combines quote comparison with the rest of the job, and homi doesn't take contractor lead fees — a real, present difference, separate from the longer-term defensibility that's still just a hypothesis (Slide 5). The product already works — it gets shown, not just described (Slide 6). It's free to evaluate a quote and paid to manage and protect the job, with unit economics now checked against real infrastructure and payment costs, not left as a bare assumption (Slide 7). A team that already shipped this is the reason to believe the rest gets built (Slide 8).
+**What's new in the story:** in the original deck, the "AI reads it for you" moment was the Quote Checker. Now homi reads the paperwork at all three stages: quotes before you sign, contracts and receipts during the job, warranties after. It also reminds you before a warranty runs out. That makes the "connected platform, not just a quote tool" claim much more concrete, so Slides 2, 3 and 7 now lead with it.
 
 ---
 
-## Shared visual system (unchanged — preserved exactly from the prior draft)
+## Shared visual system (unchanged)
 
-- **Background:** Espresso `#28190E` full-bleed on every slide. No light slides.
-- **Surfaces/cards:** Mocha `#403027`, 0.75rem rounded corners, 1px Mocha/Cedar border — matches the app's own `--radius`.
-- **Headlines:** DM Serif Display, Warm Cream `#F0E5D5`, large, short.
-- **Body/labels:** Gabarito, Taupe `#A99683` for secondary text.
-- **Accent line/divider:** thin Cedar `#7A543D` or Champagne `#D6BFA5` hairline, matching the homepage's own wordmark divider.
-- **Status color meanings carry over exactly:** Sage `#829078` = verified/validated/live-today, Antique Gold `#B79A65` = caution/unvalidated/assumption, Terracotta Red `#B86B62` = risk/missing/not-found. Used consistently across Slides 1, 4, 5, and 7 wherever something is marked verified vs. assumed.
-- **Icons:** the app's own `SectionIcon` shapes (quote / folder / shield / camera) — never a different icon set.
-- **Photography:** natural, warm residential/architectural photography only (same register as `public/photos`) — no stock "AI/tech" imagery.
-- **Product shots:** real screenshots of the running app. **GAP: none exist yet** — capture from `npm run dev` before building slides.
-- **Build format:** every slide's text, chart, and table stays a live, editable object — never a flattened image.
+Espresso background on every slide; Mocha/Dark Cocoa surfaces with 0.75rem corners; DM Serif Display headlines in Warm Cream; Gabarito body text, with Taupe for secondary text. Status colors keep their meaning: **Sage** = verified/live, **Antique Gold** = assumption/caveat, **Terracotta** = risk/missing. Every slide's text and tables stay editable (nothing flattened to an image).
+
+**Font note (new finding):** DM Serif Display and Gabarito are **not installed on the Mac this was checked on**. PowerPoint still rendered the headlines in a matching serif, but body text fell back to a default sans-serif. **GAP:** install both fonts on the presenting laptop, or present from `deck.html`, which loads them from Google Fonts.
 
 ---
 
 ## Slide-by-slide plan
 
-### Slide 1 — Purpose + Problem
-**Headline:** "Homeowners sign repair quotes blind. homi reads them first."
-**Purpose:** establish who hurts and how much, leading only with figures independently verified this session.
+### Slide 1 — Problem · Annia · 1:00
+**Headline:** "Home repairs shouldn't be a guessing game." (unchanged)
+**On-slide:** "A homeowner-first repair management platform — evaluate, manage, and protect every job." Three pills: unclear pricing · missing work · unclear terms. **53%** go over budget, **46%** face a significant delay.
+**Evidence:** Clever Real Estate 2024 survey of 1,000 U.S. homeowners. Verified (`pitch/market-size.md`).
+**Changed in this update:** nothing. Re-checked; still accurate.
+**GAP:** the Discovery Report's 38% / 39% / 22% figures are still not independently confirmed, so they stay off the slide.
 
-**On-slide content (minimal text):**
-- homi — your home, organized.
-- Of homeowners who hire a contractor: **53% go over budget. 46% face significant delays.**
-- The problem, in three words: **price opacity · scope gaps · term risk.**
-- Today: no checklist, no price benchmark, no line-by-line comparison.
+### Slide 2 — Solution · Annia · 0:45
+**Headline:** "Before you sign. While it's underway. After it's done." (unchanged)
+**On-slide (updated):**
+- **Before · Quote Checker:** compare quotes before you sign — missing items, deposit & warranty terms, and every line rated High, Fair or Low for your ZIP code.
+- **During · Job Files:** snap a contract or receipt and homi fills in the job for you to check. Automatic alerts for high deposits, missing permits, overpaying.
+- **After · Warranty Vault:** scan a warranty with your camera or a PDF. homi tracks the end date and emails you before it runs out.
+- Plus Proof Log and Ask Gemini (unchanged).
+- Footer: "All live in the app today. Reminder emails are built and tested; reaching every user needs a verified email domain."
 
-**Supporting evidence:** Clever Real Estate's 2024 survey of 1,000 U.S. homeowners — Discovery Report p. 1, **verified this session** (`pitch/market-size.md`) against the original Clever Real Estate study and secondary press coverage: the contractor-hired subgroup shows ≈53% over budget and 46% significant delays, matching the Discovery Report almost exactly.
+**Evidence:** PRs #23, #24, #29, #33; `src/lib/job-alerts.ts` (the overpaying alert is "paid more than quote + change orders"); `src/lib/price-rating.ts`.
+**Changed:** all three descriptions now show the new capabilities. The old Warranty Vault line ("Job Files gently flags it if one's ever missing") undersold it and is gone.
+**GAP:** reminder emails only reach the Resend account owner until a sending domain is verified.
 
-**Visual:** full-bleed warm interior/exterior residential photo under an Espresso gradient overlay; headline in DM Serif Display, Warm Cream; "53%" as a single large Champagne pull-quote, not a chart.
+### Slide 3 — Why Now · Osandi · 0:45
+**Headline:** "The need is growing. The technology is ready." (unchanged)
+**On-slide:** 42 years (median age of a U.S. owner-occupied home) · 47% (NAHB labor-shortage index, Sept 2026, up from 42% in Apr 2025). **Updated line:** "And AI can now read the paperwork homeowners already have — quotes, contracts, receipts, warranties, even a phone photo. homi does this today."
+**Evidence:** NAHB / ACS (unchanged). Four AI routes now live: `extract-quote`, `compare-quotes`, `extract-warranty`, `scan-payment`.
+**Changed:** the AI claim widened from "quote PDFs" to all the paperwork homi now reads. This is supported by #23 and #24.
+**GAP (unchanged):** AI reading accuracy hasn't been measured at scale. There's an eval script for warranties (`scripts/eval-warranty-reader.ts`, 3 sample documents), but no accuracy figure exists to quote. The 47% mortgage-rate stat stays dropped.
 
-**Speaker notes (draft):** "Before we talk about homi, two verified numbers: over half of homeowners who hire a contractor end up over budget, and nearly half face a significant delay. That's not a labor-shortage problem or a bad-contractor problem — it's an information problem. homi exists for the moment the homeowner signs a quote they can't actually evaluate."
+### Slide 4 — Market Size · Osandi · 1:00
+**Headline:** "Sized from real households — not repair industry dollars." (unchanged)
+**On-slide:** TAM 86.99M households → $6.96B–$8.35B/yr; SAM 14.8M → $1.18B–$1.42B/yr; illustrative channel model 20 × 150 × 5% = 150 customers → $12,000–$14,400/yr.
+**Changed:** nothing. The price ($8/mo, $80/yr) is unchanged, so every number still holds. ZIP-code pricing is U.S.-only, which fits a U.S. market size.
+**GAP (unchanged):** the 50% "hire a pro" filter is the team's own estimate. The 34% AI-adoption proxy likely overstates homeowners. The channel-model inputs are placeholders.
 
-**Estimated time:** 60s
+### Slide 5 — Competition · Shami · 1:00
+**Headline:** "Homeowner-first. One connected repair lifecycle." (unchanged)
+**On-slide (updated):** pillar 2 now reads "compare the quotes, manage the job, keep the warranty — one record." The table gains a row, **Keeps warranty records**: Thumbtack/Angi ✗, HomeZada ✓, QuoteChecker.ai ✗, homi ✓.
+**Evidence:** Discovery Report pp. 6–7 and Appendix A1 (HomeZada tracks maintenance and warranties; Thumbtack/Angi are lead-gen with no job management; QuoteChecker.ai is quote-only).
+**Changed:** the new row shows the full lifecycle honestly. HomeZada gets credit for warranties, and homi is still the only one reviewed with a ✓ on every row.
+**Deliberately not added:** a "local price check" row. Angi and others publish cost guides by area. Without checking each competitor, claiming they lack local pricing would be unsupported.
+**GAP (unchanged):** HomeZada's live price still isn't confirmed. Competitor claims are each company's own public materials.
 
-**GAP:** the Discovery Report's three other stats on this topic (38% unplanned repairs, 39% "cut corners," 22% hard to find a reliable contractor) were **not independently re-confirmed** this session — only 53%/46% were directly corroborated against a public source. They're held back from the slide and speaker notes for that reason; see `pitch/market-size.md` for the full verification log and what to check before reinstating them.
+### Slide 6 — Product Demo · Shami · 1:30
+**Headline:** "A 90-second walkthrough: one water heater, two quotes." (unchanged)
+**On-slide:** the same five stops (Home → Quote Checker → Job Files → Proof Log → Warranty Vault). The Quote Checker step now reads "missing permit, lines rated High / Fair / Low for the area."
+**Changed:** one step description. No new stops, so the rehearsed 90-second timing holds.
+**GAP (high priority):**
+- The three panels are still **labeled mockups**. Real screenshots are blocked because local dev's Supabase project doesn't resolve on the network (re-checked 2026-11-30; see `pitch/demo-preparation.md`). Mockups are kept, not redrawn, per the earlier instruction not to make more mockups while sign-in is blocked.
+- The High/Fair/Low tags only appear if the demo job's address ends in a ZIP code. `demo-preparation.md` doesn't include that step yet.
+- The existing Quote Checker mockup predates the High/Fair/Low tags, so it won't show them.
 
----
+### Slide 7 — Business Model · Brightlyn · 0:45
+**Headline:** "Free to evaluate. Paid to manage and protect." (unchanged)
+**On-slide (updated):** $8/mo or $80/yr (unchanged). **Free:** Quote Checker + ZIP-code price check · Proof Log. **Premium:** Job Files — document scan + alerts · Warranty Vault — scan + reminder emails. LTV $180–$216, ÷ $45 CAC assumption = 4:1–4.8:1 (unchanged; still a projection).
+**Evidence:** `CLAUDE.md` and `PremiumGate` usage in the code: only Job Files and Warranty Vault are gated.
+**Changed:** the plan lists now say *what* you get, using the new features.
+**GAP — the team must decide:** the in-app Plans page (`SubscribeApp.tsx`) lists **Proof Log under Premium**, but the code keeps Proof Log **free**. The deck follows the code. The Plans page copy or the gate needs to change so they match.
+**GAP:** the new features add costs that aren't modeled: AI calls per scan, and Resend email cost (not checked). See A4.
 
-### Slide 2 — Solution
-**Headline:** "Before you sign. While it's underway. After it's done."
-**Purpose:** position homi explicitly as a homeowner-first repair management platform spanning the full lifecycle — evaluate, manage, protect — not three separate tools.
+### Slide 8 — Team + Ask · Brightlyn · 0:45
+**Headline:** "Meet the team behind homi." (unchanged)
+**On-slide (updated):**
+- Contribution tags from merged PRs: **Shami** — Job Files, Gemini, account page, reminder emails · **Annia** — Quote Checker, Proof Log, PRD · **Osandi** — Warranty Vault, warranty & document scanning · **Brightlyn** — Stripe Premium, sidebar, ZIP-code pricing.
+- **New line, "Our ask":** introductions to homeowners for interviews, and to home inspectors or agents for a referral pilot. This is non-financial and ties straight to milestones 1–2 and the A3 referral channel.
+- Milestones (unchanged): customer validation → pilot launch → willingness-to-pay testing → retention testing.
+- **Closing tagline updated to "Leave the home-work to homi."** to match the app (PR #31). The mission line is unchanged.
+- Footer: "30 merged PRs. The ask is non-financial — no funding request."
 
-**On-slide content:**
-- **Before — Quote Checker:** evaluate competing quotes before you sign.
-- **During — Job Files:** manage the job; catch deposit, permit, and warranty risk as it happens.
-- **After — Warranty Vault:** protect what you're owed, for as long as you own the house.
-- One continuous record — not three separate apps.
-
-**Supporting evidence:** `prd.md` (docs-prd branch) — the three "Done means" feature definitions; `src/lib/job-alerts.ts` (six automatic, no-AI alerts); `src/lib/warranty-types.ts` (`ENDING_SOON_DAYS = 60`; a warranty stays searchable after its linked job is deleted).
-
-**Visual:** three rounded Mocha cards in a row, each with its real `SectionIcon` (quote/folder/shield), labeled Before/During/After along a single thin Champagne arrow; card order matches the home page's own section order.
-
-**Speaker notes (draft):** "This isn't three apps — it's one record of the job that gets more useful at each stage. The same quote data that flagged a problem before signing becomes the baseline Job Files checks against after you hire, and the warranty terms it pulled out live in the Vault for as long as you own the house. Evaluate, manage, protect — one house, one file."
-
-**Estimated time:** 45s
-
-**GAP:** Proof Log is a real, shipped, free feature (`src/lib/sections.ts`) but isn't one of the PRD's three named core features — kept out of this slide to protect the before/during/after message; shows up in the live demo instead.
-
----
-
-### Slide 3 — Why Now
-**Headline:** "The housing stock got older. AI finally caught up to reading a quote."
-**Purpose:** answer "why now," using only the timing claims that survived verification.
-
-**On-slide content:**
-- The median U.S. home is now **42 years old** — the oldest it's ever been.
-- Skilled-labor shortages mean fewer bids and less homeowner leverage.
-- AI can now reliably turn a messy contractor PDF into structured line items — the missing piece, and it already works in homi.
-
-**Supporting evidence:** median home age, **verified and corrected this session** — NAHB's Eye on Housing analysis of 2024 American Community Survey data (reported via Hardware Retailing, ~March 25, 2026): the median age of a U.S. owner-occupied *home* is 42, up from 31 in 2005. (The Discovery Report, p. 1, had misattributed this as the median *homeowner's* age — corrected here; see `pitch/market-size.md`.) `CLAUDE.md` stack section — `src/app/api/extract-quote` and `src/app/api/compare-quotes` are real, working routes today.
-
-**Visual:** three small icons (aging house / labor-shortage figure / chat bubble) converging into the homi wordmark; Sage accent at the convergence point.
-
-**Speaker notes (draft):** "Two things changed: the housing stock itself got older — the median American home just turned 42 — and AI got good enough to actually read a quote PDF and get the line items right. homi only works because of that second thing, and it's genuinely new."
-
-**Estimated time:** 45s
-
-**GAP:** the Discovery Report's "47% of owners say mortgage rates push them to improve their current home" (p. 1) **was not found in any source checked this session** — the closest real figures measure a different thing (homeowners *staying put*, or *prospective buyers* citing rates as a barrier). Dropped from this slide until the original source can be produced; see `pitch/market-size.md` for what was found instead.
-
----
-
-### Slide 4 — Market Size
-**Headline:** "A multi-billion-dollar reachable market, even before any growth assumption."
-**Purpose:** ground the opportunity in Census-verified household counts at homi's real price — and be upfront that the 3-year capture rate is a scenario, not a forecast.
-
-**On-slide content (funnel, both plans shown):**
-- **TAM** — 86.99M U.S. owner-occupied households → **$6.96B/yr** (at $80/yr) to **$8.35B/yr** (at $8/mo).
-- **SAM** — 14.8M households (hire a $1,000+ pro annually, and are "AI-ready") → **$1.18B/yr** to **$1.42B/yr**.
-- **SOM (3-year, scenario range)** — conservative 0.25% (37K households, ≈$3M) · base 1% (148K households, ≈$12–14M) · optimistic 3% (444K households, ≈$35–43M).
-
-**Supporting evidence:** `pitch/market-size.md` — full verification trail. Household counts: U.S. Census Bureau HVS, Q2 2026 (86,985,000 owner-occupied units, matches within rounding — **VERIFIED**). AI-readiness filter: Pew Research Center, June 25, 2025 (34% of U.S. adults have used ChatGPT — **VERIFIED as a fact, but flagged as a weak proxy for this specific population**, since ChatGPT use skews younger while homeownership skews older). SAM's "half of households hire a $1,000+ pro annually" is the team's own stated estimate, unsourced externally.
-
-**Visual:** vertical funnel, Mocha (TAM) narrowing to Cedar (SAM) to three Champagne SOM bars side by side (conservative/base/optimistic); each bar labeled with both price scenarios; SOM in large DM Serif Display.
-
-**Speaker notes (draft):** "We size this from real households at our real price, not total repair spending. Even restricted to the slice that already hires professionals and has tried an AI tool, that's $1.2 to $1.4 billion a year. At a conservative 3-year capture rate, that's still $3 million; at the rate we originally modeled, $12 to $14 million. We're showing you the range because we don't yet have evidence for a single capture number."
-
-**Estimated time:** 60s
-
-**GAP:** the 1%-base-case capture rate has no independent benchmark behind it (no comparable vertical consumer-app penetration data was found) — presented here as a labeled scenario rather than a single forecast. The 50%-of-households "hire a pro" assumption is the team's own estimate, not externally sourced. Full detail in `pitch/market-size.md`.
+**Changed:** eyebrow is now "Team + Ask"; tags reflect PRs #23–#33; PR count 26 → 30 merged; tagline.
+**GAP:** no funding amount or use-of-funds exists in any project file. If the professor expects a dollar ask, the team has to set that number. The "Our ask" wording is proposed; the team should confirm it. Team background sentences and headshots are still placeholders.
 
 ---
 
-### Slide 5 — Competition and Defensibility
-**Headline:** "The quote tools stop at the quote. homi doesn't."
-**Purpose:** name the real alternatives accurately — without claiming something about a competitor that isn't actually supported — and separate what's true about homi's position today from what's still an unproven, longer-term moat.
+## Timing and speakers (unchanged)
 
-**On-slide content, split into two clearly separate sections:**
+| Slide | Speaker | Time |
+|---|---|---|
+| 1 Problem | Annia | 1:00 |
+| 2 Solution | Annia | 0:45 |
+| 3 Why Now | Osandi | 0:45 |
+| 4 Market Size | Osandi | 1:00 |
+| 5 Competition | Shami | 1:00 |
+| 6 Product Demo | Shami | 1:30 |
+| 7 Business Model | Brightlyn | 0:45 |
+| 8 Team + Ask | Brightlyn | 0:45 |
+| **Content** | | **7:30** |
+| Buffer | | 0:30 |
+| **Slot** | | **8:00** |
 
-**What's true today (Sage):**
-- No reviewed competitor combines quote comparison with managing the job afterward: Thumbtack/Angi match homeowners to pros but don't compare quotes; HomeZada tracks maintenance and warranties but doesn't compare quotes; QuoteChecker.ai compares quotes but stops there. homi is the only one reviewed doing both.
-- Thumbtack and Angi are lead-generation businesses, paid by the contractor side of the match. homi is paid by the homeowner only, with no contractor lead fees.
-
-**Potential long-term defensibility — unproven (Antique Gold):**
-- Switching costs (repair history lives in homi)
-- Data advantage (better comparisons as more quotes are seen — needs scale homi doesn't have yet)
-- Trust from independence (not paid by contractors)
-- Each has a named test, none of which has run yet: repeat use on a second job, suggestion-acceptance rate, 90-day retention.
-
-**Supporting evidence:** Discovery Report pp. 6–7 (Thumbtack 300K+ pros/"$600B industry"/lead-gen model — **Thumbtack's own stated figures, not independently corroborated by a third party**; Angi's 2026 pulse survey, 43% over-estimate — **corroborated by one secondary source, Angi's own release not directly accessed**; HomeZada maintenance/warranty tracking, no quote comparison; QuoteChecker.ai quote-analysis-only scope); p. 7's own framing that the moat is "a hypothesis, not a given advantage."
-
-**Visual:** two-section card layout — a Sage-bordered "today" card above an Antique-Gold-bordered "unproven" card, each with its own short list; no single blanket claim spanning every competitor in one sentence.
-
-**Speaker notes (draft):** "We're not going to tell you we've out-built everyone — we're going to tell you exactly where the actual gap is. Nobody we found combines comparing quotes with managing what happens after you hire one, and the companies that do send you a contractor get paid when that contractor wins. That's today. The deeper moat — switching costs, data, trust — is a real hypothesis, but it's still just that: a hypothesis, with a test attached to each piece and none of those tests run yet."
-
-**Estimated time:** 60s
-
-**GAP:** this grid is new synthesis built from the Discovery Report's existing prose (pp. 6–7), not a literal table that already existed — confirm each cell's wording against the source paragraphs before finalizing. HomeZada's exact current price needs confirming directly on its own pricing page before being quoted (see `pitch/market-size.md`).
+No slide gained spoken content that needs more time. The new facts sit on the slides and in the notes.
 
 ---
 
-### Slide 6 — Product Demo
-**Headline:** "Watch homi catch what the homeowner would have missed."
-**Purpose:** prove the product works live, following the same before/during/after structure as Slide 2, in under 90 seconds.
+## Appendix (A1–A8)
 
-**Suggested demo sequence (90s total):**
-1. **(10s)** homi home page — wordmark, tagline "Your home, organized," four sections.
-2. **(35s) Before —** Quote Checker: a job with two contractor quotes already uploaded → the saved AI comparison: one missing line item, one overpriced item, a plain-English deposit/warranty note, and the summary.
-3. **(25s) During —** Job Files: the same job, now marked "Hired" → a live, rules-based alert fires, e.g. **"Deposit is over 30% of the quote"** or **"No permit recorded"** (exact copy from `src/lib/job-alerts.ts`).
-4. **(20s) After —** Warranty Vault: a saved warranty card showing its computed status badge (active / ending soon / expired).
-
-**Supporting evidence:** `src/lib/job-alerts.ts` (six real, no-AI alerts); `src/lib/warranty-types.ts` (`ENDING_SOON_DAYS = 60`); `src/app/api/extract-quote`, `src/app/api/compare-quotes`, `src/components/QuoteComparison.tsx`; `src/lib/quote-types.ts` (`SavedComparison` — the comparison is saved, so the demo isn't waiting on a live AI call).
-
-**Visual:** no slide decoration beyond a thin Champagne frame around the live browser window; the backup recording, if needed, plays inside the same frame.
-
-**Speaker notes (draft):** "I'm going to show you the actual app, not screenshots. Two quotes for the same water heater job — watch what homi catches before you'd sign, while the job is underway, and after it's done." *(narrate each step as it happens)*
-
-**Estimated time:** 90s
-
-**GAP (high priority, unchanged from prior draft):**
-- No backup recording exists yet. Placeholder: `pitch/demo-backup.mp4` (**not created**).
-- No product screenshots exist yet for any static fallback.
-- **Demo risk:** Gemini's free tier is rate-limited to about 5 requests/minute (`CLAUDE.md`) — pre-run the comparison on the demo job before going on stage so the saved result is already there; don't rely on a live AI call during the pitch.
-- Need a seeded demo account/job prepared in advance — none currently exists.
+- **A1 Competitor matrix** — unchanged.
+- **A2 Synthetic interviews** — unchanged, still labeled synthetic. Jessica Martinez's wish ("OCR of existing paperwork, not retyping") is now addressed by #23/#24. Worth saying in Q&A, but it's still a synthetic persona, not evidence.
+- **A3 Market sizing + acquisition model** — unchanged content; spacing tightened (it overflowed by 12px in the browser).
+- **A4 Unit economics** — new "not yet modeled" line: scanning AI calls and Resend email cost. Location pricing adds no running cost.
+- **A5 Technical evidence** — updated stack (Next.js 16.4.6, Resend), AI providers now cover four routes, plus new cards for **ZIP-code pricing** and **Reminder emails**.
+- **A6 Team contribution detail** — rebuilt from `gh pr list`: merged-PR counts (Shami 17, Annia 4, Osandi 4, Brightlyn 5 = 30) and key PRs, including #23–#33.
+- **A7 Backup demo** — unchanged (not recorded yet).
+- **A8 Known gaps** — updated (see below).
 
 ---
 
-### Slide 7 — Business Model
-**Headline:** "Free to evaluate. Paid to manage and protect — and now checked against real costs."
-**Purpose:** show how homi makes money, with the unit economics checked against actual, dated infrastructure and payment pricing instead of left as a bare assumption.
+## Prioritized gap list
 
-**On-slide content, three labeled sections:**
+**P0 — affects what's on stage**
+1. Pre-seed the demo job before going on stage (Gemini free tier ≈5 requests/min). **New:** add a ZIP to the demo job's address so the High/Fair/Low tags appear.
+2. Restore local dev's Supabase project (its hostname still doesn't resolve), then capture real screenshots and replace the three Slide 6 mockups.
+3. Decide whether Proof Log is free (current code) or Premium (current Plans page) and make the two match.
 
-**Live today (Sage):**
-- Free: Quote Checker, Proof Log. Premium ($8/mo or $80/yr): Job Files, Warranty Vault — live via Stripe Checkout (`CLAUDE.md`; `scripts/setup-stripe.mjs`).
+**P1**
+4. Record the backup demo video (`pitch/demo-backup.mp4`).
+5. Verify an email domain in Resend so reminder emails reach every user, or keep saying "built and tested" rather than "live for everyone."
+6. Install DM Serif Display and Gabarito on the presenting laptop, or present from `deck.html`.
+7. Confirm HomeZada's live price.
+8. Run real customer interviews; validate the acquisition model with real partner conversations.
+9. Confirm the Slide 8 "Our ask" wording, or replace it with a funding ask if the professor expects one.
 
-**Lifetime value — mechanically recalculated on the real price (Antique Gold — still a projection):**
-- Annual plan: $80 × 75% margin × 3-yr life = **$180 lifetime gross profit**.
-- Monthly plan: $96/yr × 75% × 3-yr life = **$216 lifetime gross profit**.
-- CAC target: Discovery Report's own **<$45** (unchanged — a spending goal, not derived from price) → implied **4:1 to 4.8:1 LTV:CAC**.
-- **Every input here — the 75% margin, the 3-year life, the <$45 CAC — remains unvalidated. Zero paying customers exist today.**
-
-**Known real costs, checked this session (Terracotta Red where a number is genuinely uncertain):**
-- **Payments:** Stripe's standard U.S. rate is 2.9% + $0.30/transaction (verified, stripe.com/pricing). On the $80/yr annual plan billed once: ≈$2.62/year. On the $8/mo plan billed 12×: ≈$6.38/year — **billing annually costs less in payment fees alone**, a real reason to push customers toward the annual plan.
-- **AI inference:** Gemini's free tier is what the app runs on today — $0 marginal cost, but rate-limited (~5 req/min, plus an unspecified daily cap per `CLAUDE.md`) and explicitly **not assumed to hold at scale**. At Gemini's published paid Flash-tier rate (≈$0.75/$3.75 per million input/output tokens through year-end 2026, ai.google.dev), a single quote comparison (illustratively estimated at ~5,000 input / ~1,000 output tokens — **not a measured figure, since no real usage data exists**) would cost well under a cent. **`GAP`: the Ask Gemini chat feature resends conversation history each turn and has no usage data at all — it's the single biggest unmodeled inference-cost risk, not the one-off Quote Checker comparison.**
-- **Hosting/database:** Supabase Pro starts at $25/month (supabase.com/pricing), which is mostly a **fixed** cost, not a per-customer variable one — it doesn't scale cleanly into a per-customer COGS figure the way Stripe fees do.
-- **If the team ever switches the live AI provider back to Claude** (the code supports both — `@anthropic-ai/sdk` is the default, Gemini requires explicitly setting `AI_PROVIDER=gemini`): third-party-reported Claude pricing (not confirmed against Anthropic's own page this session) runs roughly 2–10× Gemini's paid rate depending on model — directionally confirms why the team chose Gemini to avoid that cost (`CLAUDE.md`: "the group chose not to pay for the Claude API").
-
-**The honest margin caveat (new finding, not in the prior draft):** Stripe fees and a per-use Gemini cost are both genuinely small relative to $80–$96/year revenue — well inside a 75% margin on their own. But Supabase's $25+/month is a **fixed** cost today, and homi has close to zero paying customers. At near-zero scale, fixed infrastructure cost alone could exceed total revenue, making the 75% margin assumption **only plausible once there's enough customer volume to amortize it** — a threshold homi hasn't reached. This is a timing caveat about the margin assumption, not a rejection of it.
-
-**Supporting evidence:** Discovery Report pp. 8–10 (freemium rationale, Appendix A formula); `CLAUDE.md` (live Stripe pricing, Gemini free-tier/no-fallback policy); Stripe, Supabase, Google Gemini API, and (for the comparison) Anthropic Claude pricing pages, checked this session — see inline citations above for what was directly confirmed vs. third-party-reported.
-
-**Visual:** three stacked sections — Sage "live today," Antique Gold "lifetime value projection," and a new small Terracotta Red/Sage mixed "known real costs" strip along the bottom with the Stripe/Gemini/Supabase figures as tiny labeled ticks, not a 3D chart.
-
-**Speaker notes (draft):** "The product already charges real money through Stripe. Running our own model on the real price instead of our placeholder, lifetime value goes up, not down. We also went and checked what this actually costs to run — payment fees are a few dollars a year, AI inference is fractions of a cent per use at today's published rates. The real risk to this margin isn't inference cost, it's that we don't have enough customers yet to cover our fixed hosting bill — and we're telling you that directly instead of hiding it."
-
-**Estimated time:** 45s
-
-**GAP:** AI inference cost per use is an illustrative estimate with no real usage data behind it (zero customers); Ask Gemini chat cost is entirely unmodeled; Claude's exact current pricing wasn't confirmed against Anthropic's own page, only third-party reports.
+**P2**
+10. Model scanning and email costs (A4).
+11. Source the "50% hire a pro" estimate externally; find an age-adjusted AI-adoption figure.
+12. Team background sentences and optional headshots.
+13. Moderated user-testing notes; Vercel Analytics numbers if wanted.
 
 ---
 
-### Slide 8 — Team + Closing
-**Headline:** "Four builders, 26 pull requests, a product that already works."
-**Purpose:** establish credibility through what the team has actually shipped, then close on next steps — no funding ask.
+## Follow-ups outside this update (files intentionally not edited)
 
-**On-slide content (contribution tags, each backed by git/PR history, nothing invented):**
-- **Shami Mallu** — landing page & navigation, Supabase auth (Google sign-in), jobs database, Gemini integration & reliability fixes, Vercel Analytics, Job Files.
-- **Annia Correa** — Quote Checker (AI read + compare), Proof Log, homi PRD.
-- **Osandi Vihansa Kahandawala** — Warranty Vault, Gemini-powered quote reading, Job Files & Warranty Vault document scanning.
-- **Brightlyn Victor** — Supabase database & login, sidebar navigation, Stripe Premium plans & checkout.
-
-**Closing — next milestones (no funding request):**
-1. Merge the PRD (PR #25) into `main`.
-2. Run real customer interviews against the five hypotheses from the Discovery Report.
-3. Confirm the three P0 items from `pitch/market-size.md` (SOM scenario range, median-home-age fix, dropped 47% stat) are reflected everywhere the deck repeats them.
-4. Record the backup demo and capture real product screenshots.
-
-**Supporting evidence:** `git shortlog -sne --all` and `gh pr list --state all` (PR #1–26, authors and titles).
-
-**Visual:** four small circular initials (Warm Cream on Mocha) in a row, each with a 3–4 word contribution tag in Taupe underneath; milestone list as a simple numbered list with thin Cedar dividers, no dollar figures or funding language anywhere.
-
-**Speaker notes (draft):** "This isn't a mockup team — four of us shipped the app you just watched. What's left isn't 'can we build it,' it's proving the business assumptions we've been upfront about tonight."
-
-**Estimated time:** 45s
-
-**GAP:** commit/PR history shows *what* each person built, not *why* they're suited to build it — each teammate should add one true sentence about relevant background to fully answer that part of the prompt.
-
----
-
-## Timing budget (7:30 of content, 30-second buffer, 8:00 slot)
-
-| Slide | Time |
-|---|---|
-| 1 — Purpose + Problem | 0:60 |
-| 2 — Solution | 0:45 |
-| 3 — Why Now | 0:45 |
-| 4 — Market Size | 0:60 |
-| 5 — Competition & Defensibility | 0:60 |
-| 6 — Product Demo | 1:30 |
-| 7 — Business Model | 0:45 |
-| 8 — Team + Closing | 0:45 |
-| **Content subtotal** | **7:30** |
-| **Buffer (unallocated — stumbles, transitions, a question mid-demo)** | **0:30** |
-| **Total slot** | **8:00** |
-
-The demo (Slide 6) is still the most likely slide to run long in rehearsal — the buffer exists mainly for it.
-
----
-
-## Appendix plan (detailed backup material, not part of the 7:30 content)
-
-- **A1 — Full competitor matrix:** the literal table version of Slide 5, with full detail from Discovery Report pp. 6–7, each claim labeled by its verification status from this session.
-- **A2 — Synthetic customer interviews:** all six personas and the five hypotheses, carrying forward the Discovery Report's own disclosure: **"SYNTHETIC AI-GENERATED INTERVIEW — not a real customer."** Never presented as real customer evidence.
-- **A3 — Market sizing detail:** `pitch/market-size.md` in full — every household count, price, and percentage with its original source, publication date, and methodology, plus the full verification log for every supporting "why now" stat.
-- **A4 — Unit economics worksheet:** Discovery Report Appendix A (p. 10) alongside the recalculated $180/$216 version (Slide 7) and the Stripe/Gemini/Supabase cost findings, side by side so reviewers can see the original model, the price correction, and the cost check in one place.
-- **A5 — Technical evidence:** Supabase row-level security model, Stripe-as-source-of-truth for Premium (no webhooks), Gemini free-tier behavior and lack of a paid fallback (`CLAUDE.md`).
-- **A6 — Team contribution detail:** the full PR list (`gh pr list --state all`) with links.
-- **A7 — Backup demo recording:** `pitch/demo-backup.mp4` (placeholder — not yet recorded).
-- **A8 — Known gaps, stated rather than hidden:** Session 10 panel feedback (not located), moderated user-testing notes (none exist), product analytics (Vercel Analytics wired up, no numbers pulled), real customer interviews (zero conducted).
-
----
-
-## Prioritized gap list (before the final presentation)
-
-**P0 — blocks accuracy of what's on-slide:**
-1. Fix the median-home-age attribution (Slide 3: it's the house's age, not the homeowner's) and drop the unverified "47%" mortgage-rate stat until its source is found.
-2. Replace any remaining single "148,000 households / 1%" SOM claim with the conservative/base/optimistic range — the 1% figure has no independent benchmark behind it.
-3. Either merge PR #25 (`prd.md`) into `main` before presenting, or say "pending merge" out loud rather than treating it as already done.
-4. Pre-seed the Quote Checker demo comparison before going on stage — Gemini's free-tier rate limit makes a live, un-rehearsed AI call on Slide 6 a real failure risk.
-
-**P1 — strengthens credibility, not currently fatal:**
-5. Record the backup demo video (`pitch/demo-backup.mp4`) and capture real product screenshots — neither exists yet.
-6. Confirm HomeZada's current live price directly before Slide 5 is finalized (sources disagree: $79–$189/yr depending on tier and page).
-7. Build the literal competitor matrix table (Appendix A1) from the existing Discovery Report prose.
-8. Run at least a few real customer interviews against the five synthetic hypotheses — the Discovery Report itself calls these "definitely necessary."
-9. Pull the original Clever Real Estate dataset to confirm the 38%/39%/22% figures that were held back from Slide 1.
-
-**P2 — worth doing if time allows:**
-10. Find or commission a source for "half of households hire a $1,000+ pro each year" (currently the team's own unsourced estimate).
-11. Find an age-adjusted AI-adoption figure to replace the blanket 34%-of-all-adults ChatGPT stat, since homeowners skew older than Pew's general sample.
-12. Locate Session 10 panel feedback, or confirm it doesn't exist and say so plainly.
-13. Moderated user-testing notes — none exist; decide if there's time to run even one session.
-14. Pull real Vercel Analytics numbers if the team wants a traction callout (optional).
-15. One true sentence per teammate on relevant background, to fully answer Slide 8's "why is this team capable" prompt beyond commit history alone.
+- **`pitch/rehearsal-script.md`** and **`pitch/investor-qa.md`** — **synced 2026-11-30** (the stale lines listed here earlier are fixed). The script's Slides 2, 3 and 8 now cover scanning, ZIP-code pricing, reminders, "30 merged pull requests", the "Our ask" line and the new tagline. Each slide stays within a few words of its approved length, so the 7:30 timing holds. The demo prep steps and checklist now include entering a ZIP code and installing the fonts. Q&A line 251 now says 30 merged PRs.
+- **`pitch/demo-preparation.md`**: still needs "enter a ZIP code before running the comparison" added to its Section 2 steps. It's covered in the rehearsal script's demo prep, but not yet in this file.
+- **App code (not touched):** the Plans page / Proof Log mismatch above.
+- **PPTX generator:** `generate.mjs` lives in the session scratchpad, not the repo. If the team wants to rebuild the PowerPoint later, it should be copied into `pitch/` first.
