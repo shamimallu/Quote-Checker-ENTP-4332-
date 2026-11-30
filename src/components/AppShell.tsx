@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import AccountMenu from "@/components/AccountMenu";
 import SectionIcon from "@/components/SectionIcon";
 import { sections } from "@/lib/sections";
 
@@ -184,14 +185,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/" className="font-serif text-2xl text-beige">
           homi
         </Link>
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          className="rounded-full border border-walnut px-3 py-1.5 text-sm text-beige"
-        >
-          {open ? "Close" : "Menu"}
-        </button>
+        <div className="flex items-center gap-3">
+          <AccountMenu compact />
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            className="rounded-full border border-walnut px-3 py-1.5 text-sm text-beige"
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
       </div>
       {open && (
         <div className="fixed inset-0 z-30 md:hidden">
@@ -207,7 +211,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col pt-14 md:pt-0">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col pt-14 md:pt-0">
+        {/* Desktop: the greeting sits in the top right; on phones it's in the bar above. */}
+        <header className="hidden justify-end px-6 pt-4 md:flex">
+          <AccountMenu />
+        </header>
+        {children}
+      </div>
     </div>
   );
 }

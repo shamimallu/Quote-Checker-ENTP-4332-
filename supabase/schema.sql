@@ -712,3 +712,58 @@ create policy "job_change_orders: edit" on public.job_change_orders
 drop policy if exists "job_change_orders: delete" on public.job_change_orders;
 create policy "job_change_orders: delete" on public.job_change_orders
   for delete to authenticated using (private.can_edit_job(job_id));
+
+-- =====================================================================
+-- 8. Account: each person's own details, shown on the Manage account page
+-- Kept apart from `profiles` on purpose: people who share a job can read each other's
+-- profile (for the email), but these details are private to their owner.
+-- =====================================================================
+
+create table if not exists public.account_details (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  first_name text not null default '' check (length(first_name) <= 100),
+  last_name text not null default '' check (length(last_name) <= 100),
+  phone text not null default '' check (length(phone) <= 40),
+  street text not null default '' check (length(street) <= 200),
+  unit text not null default '' check (length(unit) <= 100),
+  city text not null default '' check (length(city) <= 100),
+  state text not null default '' check (length(state) <= 100),
+  zip text not null default '' check (length(zip) <= 20),
+  updated_at timestamptz not null default now()
+);
+
+grant select, insert, update on public.account_details to authenticated;
+revoke all on public.account_details from anon;
+alter table public.account_details enable row level security;
+
+drop policy if exists "account_details: read own" on public.account_details;
+create policy "account_details: read own" on public.account_details
+  for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "account_details: add own" on public.account_details;
+create policy "account_details: add own" on public.account_details
+  for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists "account_details: edit own" on public.account_details;
+create policy "account_details: edit own" on public.account_details
+  for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- When someone confirms a new email, copy it to their profile, so people they share a job
+-- with see the current address.
+create or replace function public.handle_user_email_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.profiles set email = new.email where id = new.id;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_email_changed on auth.users;
+create trigger on_auth_user_email_changed
+  after update of email on auth.users
+  for each row
+  when (old.email is distinct from new.email)
+  execute function public.handle_user_email_change();

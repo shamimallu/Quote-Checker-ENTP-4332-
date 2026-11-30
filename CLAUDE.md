@@ -61,7 +61,10 @@ are part of **homi Premium** (Stripe, see below); Quote Checker and Proof Log ar
     `job_change_orders`, `proof_log_entries`, and `warranties`. `contractors` is each
     person's own list; a database trigger only lets you put your own contractor on a job. `job_members`
     shares a job with another account as an editor or viewer. `muse_conversations` /
-    `muse_messages` hold the Ask Gemini chat history, private to each person. `profiles` is created on sign-up.
+    `muse_messages` hold the Ask Gemini chat history, private to each person. `profiles` is created on sign-up
+    (people who share a job can read each other's, for the email; a trigger keeps its email in
+    step when someone changes theirs). `account_details` holds each person's name, phone and
+    home address for the Manage account page, readable only by its owner.
   - Delete rules: deleting a job deletes its quotes, files and proof log, but only
     unlinks its warranties (`job_id` becomes null); the app asks whether to keep them.
     Deleting an account deletes everything that person owns. Uploaded files are not
@@ -126,7 +129,7 @@ There is no test runner configured yet.
 
 - `src/app/` — App Router routes. `layout.tsx` is the root layout (fonts, metadata), `page.tsx` is the home page, and each section has its own folder (e.g. `src/app/quote-checker/page.tsx`).
 - `src/lib/sections.ts` — the single list of app sections (title, route, icon). The home page and placeholders read from it, so add or rename sections here.
-- `src/components/` — shared components (`SectionIcon`, `ComingSoon`, `AuthStatus`, `GeminiButton`) and each section's UI.
+- `src/components/` — shared components (`SectionIcon`, `ComingSoon`, `AccountMenu`, `GeminiButton`) and each section's UI.
 - Jobs: `src/lib/job-types.ts`, `src/lib/job-storage.ts`, `src/lib/use-jobs.ts` (loads jobs and remembers the selected one, shared by Quote Checker, Job Files and Proof Log), and `src/components/JobBar.tsx` (the job picker, create/status/share/delete).
 - Job Files (`/job-files`): a neutral record of one repair job. `src/components/JobFilesApp.tsx` loads the job's record; one component per section in `src/components/job-files/`. The page has the alerts and four sections: job details + permit, contractor, **Money & payments** (`JobMoneySection`: the totals, then `JobQuoteSection` for the accepted quote, `JobPaymentsSection`, and change orders, all in one card), and files. `JobPaymentsSection` lists the payments made. Its "Scan a document" (`JobPaymentScan`) takes a photo or upload of a contract, receipt, invoice, payment schedule or change order, shrinks big photos in the browser (`src/lib/shrink-image.ts`), and sends it to `src/app/api/scan-payment` (same Claude/Gemini switch as the Quote Checker; shape and clean-up in `src/lib/payment-scan.ts`). It reads the contractor (name, phone, license), job details (address, work, permit), the original quoted total, deposit and warranty terms, every payment already made (amounts still due are left out) and every change order, and merges them into the **Edit all details** form (`src/lib/job-draft.ts` `mergeScan`: fills only empty fields, skips payments/change orders already listed). That form (`JobFullEditor`) puts the whole job on one page as unsaved changes; the bar at the bottom of Job Files has **Edit all details** / **Cancel** and **Save**. `saveDraft` writes only what changed: payments and change orders first, then the contractor (reused by name or added to the person's list), then the job row (a changed quoted total clears `accepted_quote_id`), then the scanned file. Storage: `contractor-storage.ts` (the homeowner's reusable contractor list; bring-your-own, never lead fees), `job-baseline.ts` (accepting a quote copies its total, deposit and warranty terms onto the job), `job-ledger-storage.ts` (payments, change orders), `job-file-storage.ts` (uploads to `homi-files` under `jobs/<id>/files/`). `src/lib/job-alerts.ts` computes the alerts in plain code, no AI: deposit over 30% of the quote, change orders raising the price, paid more than quote + change orders, no permit recorded once hired, no warranty, no contract once hired.
 - Proof Log (`/proof-log`): a dated record of the work on a job, with optional photos. `src/components/ProofLogApp.tsx` loads the selected job's entries; the form and list are in `src/components/proof-log/`. Storage: `src/lib/proof-log-types.ts` and `src/lib/proof-log-storage.ts` (rows in `proof_log_entries`, photos in `homi-files` under `jobs/<id>/proof-log/<entry id>/`, 10MB per photo; deleting an entry removes its photos first).
@@ -135,7 +138,17 @@ There is no test runner configured yet.
 - Warranty Vault: `src/lib/warranty-types.ts` (the warranty shape, end-date and status rules — "ending soon" is within `ENDING_SOON_DAYS` = 60), `src/lib/warranty-storage.ts` (saves to the `warranties` table and the `homi-files` bucket), and `src/components/Warranty*.tsx`. Adding a warranty: `WarrantyScanner.tsx` either sends a photo or PDF to `src/app/api/extract-warranty` (AI reads it via `src/lib/warranty-reader.ts`) or, with "Type it in myself", opens the same fields blank. Either way every field is editable before saving; `CameraCapture.tsx` is the webcam window on computers. Evals: `node --env-file=.env.local scripts/eval-warranty-reader.ts`.
 - Sidebar: `src/components/AppShell.tsx` wraps every page from `src/app/layout.tsx`. It is a left
   sidebar on wide screens and a menu button on phones, built from `src/lib/sections.ts`, and is
-  hidden on `/login` and `/auth`.
+  hidden on `/login` and `/auth`. It also puts `AccountMenu` in the top right of every page
+  (in the phone bar on small screens).
+- Account: `AccountMenu.tsx` shows "Hello, <first name>" and a round initial, or "Sign in"; its
+  menu has Manage account, Plans and Sign out. `src/lib/use-account.ts` loads the greeting and
+  `notifyAccountChanged()` refreshes it after a save. `/account` (`src/components/AccountApp.tsx`)
+  shows one tab at a time (`/account#password` opens that tab): personal details (`account_details`), email (Supabase emails a confirmation link; the change
+  lands back on `/auth/callback?next=/account`), password (checks the current one first; people
+  who only use Google can set one), the plan and member-since. Storage and rules:
+  `src/lib/account-storage.ts`, `src/lib/account-types.ts`. The first name falls back to the
+  one Google gives until the person saves the form. Every password field uses `src/components/PasswordInput.tsx`, which
+  has a show/hide eye button.
 - Job categories: `src/lib/categories.ts` lists the "What needs fixing?" cards on the home page
   (HVAC, Pool, Roof, Plumbing, Electrical, Appliances, Other; photos in `public/photos/`, free
   Pexels photos). `/jobs` shows every card, and `/jobs/[slug]` shows one category with links to
