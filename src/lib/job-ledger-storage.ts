@@ -50,18 +50,38 @@ export async function loadLedger(jobId: string): Promise<{ payments: Payment[]; 
   };
 }
 
+const paymentRow = (jobId: string, p: Omit<Payment, "id">) => ({
+  job_id: jobId,
+  amount: p.amount,
+  paid_on: p.paidOn,
+  method: p.method,
+  note: p.note.trim(),
+});
+
 export async function addPayment(jobId: string, p: Omit<Payment, "id">): Promise<void> {
+  await addPayments(jobId, [p]);
+}
+
+export async function addPayments(jobId: string, list: Omit<Payment, "id">[]): Promise<void> {
+  if (list.length === 0) return;
   const { error } = await createClient()
     .from("job_payments")
-    .insert({ job_id: jobId, amount: p.amount, paid_on: p.paidOn, method: p.method, note: p.note.trim() });
+    .insert(list.map((p) => paymentRow(jobId, p)));
+  if (error) throw error;
+}
+
+export async function addChangeOrders(jobId: string, list: Omit<ChangeOrder, "id">[]): Promise<void> {
+  if (list.length === 0) return;
+  const { error } = await createClient()
+    .from("job_change_orders")
+    .insert(
+      list.map((c) => ({ job_id: jobId, description: c.description.trim(), added_cost: c.addedCost, ordered_on: c.orderedOn }))
+    );
   if (error) throw error;
 }
 
 export async function addChangeOrder(jobId: string, c: Omit<ChangeOrder, "id">): Promise<void> {
-  const { error } = await createClient()
-    .from("job_change_orders")
-    .insert({ job_id: jobId, description: c.description.trim(), added_cost: c.addedCost, ordered_on: c.orderedOn });
-  if (error) throw error;
+  await addChangeOrders(jobId, [c]);
 }
 
 // A blocked delete returns no error and zero rows, so check the count.
@@ -73,3 +93,23 @@ async function deleteRow(table: "job_payments" | "job_change_orders", id: string
 
 export const deletePayment = (id: string) => deleteRow("job_payments", id);
 export const deleteChangeOrder = (id: string) => deleteRow("job_change_orders", id);
+
+export async function updatePayment(id: string, p: Omit<Payment, "id">): Promise<void> {
+  const { data, error } = await createClient()
+    .from("job_payments")
+    .update({ amount: p.amount, paid_on: p.paidOn, method: p.method, note: p.note.trim() })
+    .eq("id", id)
+    .select("id");
+  if (error) throw error;
+  if (!data || data.length === 0) throw new Error("You can only view this job, not change it.");
+}
+
+export async function updateChangeOrder(id: string, c: Omit<ChangeOrder, "id">): Promise<void> {
+  const { data, error } = await createClient()
+    .from("job_change_orders")
+    .update({ description: c.description.trim(), added_cost: c.addedCost, ordered_on: c.orderedOn })
+    .eq("id", id)
+    .select("id");
+  if (error) throw error;
+  if (!data || data.length === 0) throw new Error("You can only view this job, not change it.");
+}
