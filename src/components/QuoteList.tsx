@@ -1,17 +1,29 @@
+import type { AreaPricing } from "@/lib/area-pricing";
+import { ratePrice, type PriceRating } from "@/lib/price-rating";
 import type { ExtractedQuote } from "@/lib/quote-types";
 
 function formatUsd(amount: number) {
   return amount.toLocaleString("en-US", { style: "currency", currency: "USD" });
 }
 
+const VERDICTS: Record<PriceRating["verdict"], { label: string; color: string }> = {
+  high: { label: "High for your area", color: "text-terracotta-red" },
+  fair: { label: "Fair for your area", color: "text-sage" },
+  low: { label: "Low for your area", color: "text-antique-gold" },
+};
+
+const dollars = (amount: number) => `$${amount.toLocaleString("en-US")}`;
+
 export default function QuoteList({
   quotes,
+  area,
   onRemove,
   onCompare,
   comparing,
   compareError,
 }: {
   quotes: ExtractedQuote[];
+  area: AreaPricing | null; // set once the job has a ZIP; lines are then rated
   onRemove?: (id: string) => void; // left out when the person can only view the job
   onCompare: () => void;
   comparing: boolean;
@@ -48,12 +60,26 @@ export default function QuoteList({
             </div>
 
             <ul className="mt-3 space-y-1 text-sm text-beige">
-              {quote.lineItems.map((item, i) => (
-                <li key={i} className="flex justify-between gap-3">
-                  <span className="text-sand">{item.description}</span>
-                  <span>{formatUsd(item.price)}</span>
-                </li>
-              ))}
+              {quote.lineItems.map((item, i) => {
+                const rating = area ? ratePrice(item.description, item.price, area.percent) : null;
+                return (
+                  <li key={i}>
+                    <div className="flex justify-between gap-3">
+                      <span className="text-sand">{item.description}</span>
+                      <span>{formatUsd(item.price)}</span>
+                    </div>
+                    {rating && (
+                      <p className="text-xs text-sand">
+                        <span className={`font-medium ${VERDICTS[rating.verdict].color}`}>
+                          {VERDICTS[rating.verdict].label}
+                        </span>{" "}
+                        · typical {dollars(rating.lowUsd)}–{dollars(rating.highUsd)}
+                      </p>
+                    )}
+                    {area && !rating && <p className="text-xs text-sand">No typical price to compare</p>}
+                  </li>
+                );
+              })}
             </ul>
 
             <div className="mt-3 flex justify-between border-t border-walnut pt-2 text-sm font-medium text-beige">
@@ -75,6 +101,14 @@ export default function QuoteList({
           </div>
         ))}
       </div>
+
+      {area && (
+        <p className="mt-3 text-xs text-sand">
+          High, fair and low compare each line with a typical price range adjusted for ZIP {area.zip}. It is a
+          rough guide: size, materials and what is included all change the price, and a low price can mean
+          work is left out.
+        </p>
+      )}
 
       {quotes.length >= 2 && (
         <div className="mt-6">
