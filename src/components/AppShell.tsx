@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AccountMenu from "@/components/AccountMenu";
+import GeminiButton from "@/components/GeminiButton";
 import SectionIcon from "@/components/SectionIcon";
 import { sections } from "@/lib/sections";
 
@@ -63,6 +64,11 @@ const links = [
   })),
   { title: "Plans", href: "/subscribe", icon: planIcon },
 ];
+
+// The home page and Quote Checker add their own Ask Gemini button (the Quote
+// Checker's also sends the quotes on screen). Unsubscribe is a one-click page
+// opened from an email, so it stays plain. Every other page gets it from here.
+const pagesWithoutSharedGemini = ["/", "/quote-checker", "/unsubscribe"];
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -218,6 +224,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </header>
         {children}
       </div>
+      {!pagesWithoutSharedGemini.includes(pathname) && <GeminiButton />}
     </div>
   );
 }
